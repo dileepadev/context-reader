@@ -1,6 +1,6 @@
 ---
 name: testing
-description: "Write or update tests for the ContextReader project. Covers pytest for Python backend (ingestion, retrieval, sanitizer) and lint/type-check for TypeScript frontend. Use when adding tests, fixing test failures, or improving coverage."
+description: "Write or update tests for the ContextReader project. Covers pytest for the backend, node:test for frontend helpers, and Playwright for the whole app in a browser. Use when adding tests, fixing test failures, or improving coverage."
 argument-hint: "Describe what to test (e.g., 'add tests for guardrail threshold logic')"
 ---
 
@@ -8,78 +8,37 @@ argument-hint: "Describe what to test (e.g., 'add tests for guardrail threshold 
 
 ## When to Use
 
-- Writing new unit tests for backend modules
+- Writing tests for new or changed behavior
 - Fixing failing tests
-- Adding test coverage for edge cases
-- Running the full test suite before a PR
+- Running all checks before a pull request
 
-## Backend Tests (pytest)
+## Which Kind of Test
 
-### Run the Backend Tests
+| What changed | Test | Command |
+| --- | --- | --- |
+| Backend logic or an endpoint | `backend/tests/test_<module>.py` | `cd backend && python -m pytest tests/ -v` |
+| A helper in `frontend/lib/` | `frontend/lib/*.test.ts` | `cd frontend && npm test` |
+| Something people see or click | `frontend/e2e/*.spec.ts` | `cd frontend && npm run e2e` |
+| Docker or Compose | `scripts/smoke-test.sh` | See the deployment skill |
 
-```bash
-cd backend && python -m pytest tests/ -v
-```
+Also run `ruff check . && ruff format --check . && mypy` in `backend/`, and `npm run lint && npx tsc --noEmit` in `frontend/`.
+CI requires a backend coverage of 90%.
 
-### Test Files
+## Rules
 
-| Module            | Test File                    | What to Test                                                          |
-| ----------------- | ---------------------------- | --------------------------------------------------------------------- |
-| `ingestion.py`    | `tests/test_ingestion.py`    | Chunking boundaries, overlap, empty docs, file type handling          |
-| `retrieval.py`    | `tests/test_retrieval.py`    | Guardrail triggers below threshold, passes above, score ordering      |
-| `sanitizer.py`    | `tests/test_sanitizer.py`    | Injection patterns blocked, clean inputs pass, max length enforcement |
-| `cost_tracker.py` | `tests/test_cost_tracker.py` | Token counting accuracy, cost calculation, JSONL output format        |
-| `streaming.py`    | `tests/test_streaming.py`    | SSE event format, error propagation, prompt assembly                  |
+- No test may need an account, a key or the internet.
+- Use the demo provider (`AI_PROVIDER=demo`) instead of mocking the model. It is the default in `tests/conftest.py`.
+- For retries, provider errors and broken streams, use a fake HTTP server through `create_ai_client(settings, http_client)`, as in `tests/test_ai_client.py`. The `openai` package uses `httpx2`, not `httpx`.
+- Each test gets its own ChromaDB folder from `tmp_path`. Don't mock ChromaDB.
+- `tests/samples.py` builds PDF and DOCX files in memory.
+- Browser tests share one document store. Upload what a test needs, and don't expect the list to be empty.
+- In browser tests, find elements by role, label or text, as a person would.
 
-### Patterns
+## Cases That Matter
 
-```python
-import pytest
-from unittest.mock import AsyncMock, patch
-
-# Test guardrail triggers
-def test_guardrail_triggers_below_threshold():
-    """Guardrail should return fallback when best score exceeds threshold."""
-    scores = [0.9, 1.1, 1.3, 1.5, 1.7]  # All above 0.75
-    assert min(scores) > 0.75
-
-# Test chunking
-def test_chunking_respects_size_limit():
-    """No chunk should exceed chunk_size."""
-    for chunk in chunks:
-        assert len(chunk) <= 1000
-
-# Mock Azure OpenAI calls
-@patch("ingestion.client.embeddings.create", new_callable=AsyncMock)
-async def test_embedding_batch_call(mock_embed):
-    """Embeddings should be called once with all chunks, not per-chunk."""
-    mock_embed.return_value = mock_response
-    await embed_chunks(chunks)
-    mock_embed.assert_called_once()
-```
-
-### Key Test Cases
-
-- Chunking splits at correct boundaries with overlap
-- Chunking handles empty document gracefully
-- Chunking respects the 1000-character size limit on every chunk
-- Guardrail triggers when best score exceeds threshold
-- Guardrail passes when best score is within threshold
-- Guardrail returns fallback message when all chunks are filtered
-- Sanitizer blocks common injection patterns (`ignore previous instructions`, etc.)
-- Sanitizer passes clean input without false positives
-- Sanitizer enforces max input length
-- Cost tracker calculates correct token counts from API response
-- Cost tracker writes entries to `logs/cost.jsonl`
-- Streaming endpoint returns SSE-formatted events
-- Streaming endpoint handles Azure OpenAI errors gracefully
-
-## Frontend Checks
-
-### Run the Frontend Checks
-
-```bash
-cd frontend && npm run lint && npx tsc --noEmit
-```
-
-No unit test framework is required initially — lint and type-check are the minimum bar.
+- **Ingestion:** page numbers, overlap, damaged, locked and empty files, the same file twice, a failure half-way
+- **Guardrail:** just below, exactly at and just above the threshold; nothing left; no documents
+- **Sanitizer:** hidden and lookalike characters, harmless questions that look similar, and speed with long input
+- **Streaming:** an error before and after the first word, a reader who leaves, an answer that is cut off
+- **Citations:** numbers without a source, several in one bracket, none at all
+- **Cost:** a model without a price, a provider that doesn't report tokens

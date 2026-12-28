@@ -1,0 +1,4 @@
+{
+  // Skips packages, and the files that `next dev` writes into frontend/.
+  "gitignore": true
+}

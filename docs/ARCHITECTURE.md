@@ -1,87 +1,88 @@
 # Architecture
 
-This document describes the system architecture, design decisions, and data flow for ContextReader.
+This document describes how ContextReader works, and why it is built this way.
 
 ## System Overview
 
-ContextReader is a Retrieval-Augmented Generation (RAG) application with three main layers:
-
-1. **Frontend** — Next.js 16 chat interface for document upload and conversation
-2. **Backend** — FastAPI service handling ingestion, retrieval, and generation
-3. **Storage** — ChromaDB for vector embeddings, Azure OpenAI for AI capabilities
+1. **Frontend** — A Next.js 16 app for uploading documents and asking about them
+2. **Backend** — A FastAPI service that reads documents, finds passages and streams answers
+3. **Storage** — ChromaDB, embedded in the backend, on disk
+4. **Models** — An embedding model and a chat model, on Azure OpenAI by default
 
 ```text
-┌─────────────────┐     HTTP/SSE       ┌─────────────────────┐
-│   Next.js 16    │ ◄───────────────►  │     FastAPI         │
-│   (Frontend)    │                    │     (Backend)       │
-│                 │                    │                     │
-│  • Chat UI      │   POST /upload     │  • Ingestion        │
-│  • File Upload  │ ────────────────►  │  • Retrieval        │
-│  • SSE Reader   │   GET /chat (SSE)  │  • Streaming        │
-│  • Citations    │ ◄────────────────  │  • Evaluation       │
-│  • Token Usage  │                    │  • Cost Tracking    │
-└─────────────────┘                    │  • Sanitization     │
-                                       └──────────┬──────────┘
-                                                   │
-                                    ┌──────────────┼──────────────┐
-                                    │              │              │
-                              ┌─────▼─────┐  ┌────▼────┐  ┌─────▼─────┐
-                              │  ChromaDB │  │ GPT-4o  │  │ Embedding │
-                              │ (Vectors) │  │  (Gen)  │  │  (Embed)  │
-                              └───────────┘  └─────────┘  └───────────┘
+┌──────────────────┐                     ┌──────────────────────┐
+│    Next.js 16    │    POST /upload     │       FastAPI        │
+│    (browser)     │ ──────────────────► │      (backend)       │
+│                  │    GET /documents   │                      │
+│  • Documents     │ ◄─────────────────► │  • Ingestion         │
+│  • Chat          │                     │  • Injection checks  │
+│  • Citations     │   GET /chat (SSE)   │  • Retrieval         │
+│  • Tokens, cost  │ ◄────────────────── │  • Streamed answers  │
+└──────────────────┘                     └──────────┬───────────┘
+                                                    │
+                                  ┌─────────────────┼─────────────────┐
+                                  │                 │                 │
+                            ┌─────▼─────┐     ┌─────▼─────┐     ┌─────▼─────┐
+                            │ ChromaDB  │     │ Embedding │     │   Chat    │
+                            │ (on disk) │     │   model   │     │   model   │
+                            └───────────┘     └───────────┘     └───────────┘
 ```
+
+The browser talks to the backend directly.
+The Next.js server only delivers the page.
 
 ## Data Flow
 
 ### Document Ingestion
 
 ```text
-File Upload (PDF/DOCX/TXT)
+File (PDF, DOCX, TXT)
+    │   Larger than MAX_UPLOAD_MB → refused before the body is read
+    ▼
+Document ID = hash of the content → already stored? Then nothing else happens
     │
     ▼
-Document Parser (PyMuPDF / python-docx / plain text)
+Text, page by page (PyMuPDF), with tables (python-docx), or decoded (plain text)
+    │   Damaged, locked, or without text (a scan) → refused with the reason
+    ▼
+Chunks (RecursiveCharacterTextSplitter: 1000 characters, 200 overlap), each from one page
     │
     ▼
-Text Extraction (raw text content)
+Embeddings, up to 256 chunks per call
     │
     ▼
-Chunking (RecursiveCharacterTextSplitter: 1000 chars, 200 overlap)
-    │
-    ▼
-Batch Embedding (Azure OpenAI text-embedding-3-small)
-    │
-    ▼
-Storage (ChromaDB PersistentClient, cosine similarity space)
+ChromaDB, cosine space, one collection per embedding model
 ```
 
-### Query and Retrieval
+A document is embedded completely before anything is stored, and its first chunk is stored last.
+That chunk is what makes a document show up, so an upload that is cut off leaves nothing half-finished in the list.
+
+### Question and Answer
 
 ```text
-User Query
+Question
     │
     ▼
-Input Sanitizer (prompt injection detection + length check)
+Checks: empty, too long, prompt injection → refused with a reason, nothing is sent anywhere
     │
     ▼
-Query Embedding (text-embedding-3-small)
+Embedding of the question
     │
     ▼
-Similarity Search (ChromaDB, top 5 results)
+The 5 closest chunks (cosine distance)
     │
     ▼
-Guardrail Filter (discard chunks with cosine distance > 0.75)
+Guardrail: chunks with a distance above 0.75 are dropped
     │
-    ├── All chunks filtered → "I don't have enough information"
+    ├── None left → "I don't have enough information", the chat model is not called
+    ▼
+Prompt: rules in the system message, passages and question in the user message
     │
     ▼
-Prompt Assembly (versioned system prompt + context + query)
-    │
-    ▼
-Streamed Generation (GPT-4o via SSE)
-    │
-    ▼
-Response with Inline Citations + Token Usage
+Streamed answer (Server-Sent Events): sources, then text, then citations, tokens and cost
 ```
+
+When the reader leaves or presses Stop, the backend closes the model's stream, so no more tokens are used.
 
 ## Component Design
 
@@ -89,67 +90,110 @@ Response with Inline Citations + Token Usage
 
 | Module | Responsibility |
 | --- | --- |
-| `main.py` | FastAPI app setup, route definitions, CORS configuration |
-| `ingestion.py` | Document parsing, text chunking, batch embedding, ChromaDB storage |
-| `retrieval.py` | Similarity search, guardrail filtering, prompt assembly |
-| `streaming.py` | SSE streaming response handler using `AsyncAzureOpenAI` |
-| `evaluation.py` | Retrieval precision logging for quality monitoring |
-| `cost_tracker.py` | Token counting and cost estimation per request |
-| `sanitizer.py` | Prompt injection detection and input validation |
-| `prompts/` | Versioned system prompt templates (v1, v2, etc.) |
+| `main.py` | Routes, shared resources, CORS |
+| `config.py` | Settings from the environment and `.env` |
+| `ingestion.py` | Reads files, splits them, embeds and stores the chunks |
+| `store.py` | Everything that touches ChromaDB |
+| `retrieval.py` | Similarity search and the guardrail |
+| `sanitizer.py` | Checks questions: length and prompt injection |
+| `prompts/` | Versioned prompt templates, and how passages are put into them |
+| `streaming.py` | The answer as Server-Sent Events, and which citations are real |
+| `ai_client.py` | Azure OpenAI and compatible servers: retries, batches, errors |
+| `demo_client.py` | The offline demo provider, also used by the tests |
+| `ai_types.py` | What a model provider has to offer |
+| `cost_tracker.py` | Tokens and estimated cost per request, with the price list |
+| `evaluation.py` | Retrieval signals per question |
+| `logging_config.py` | JSON logs and request IDs |
+| `limits.py` | Refuses uploads that are too large |
+| `errors.py` | One format for every error |
 
-### Frontend Components
+### Frontend
 
-| Component | Responsibility |
+| File | Responsibility |
 | --- | --- |
-| `ChatWindow` | Message history display with streaming token rendering |
-| `FileUpload` | Drag-and-drop upload with file type validation |
-| `SourceCitation` | Expandable citation blocks showing source chunks |
-| `TokenUsage` | Token count and cost display per response |
-| `lib/api.ts` | API client with `fetch` + `ReadableStream` for SSE |
+| `Workspace` | The page: which documents there are, and what is being uploaded |
+| `DocumentList`, `FileUpload` | The list, and adding files by picking or dropping |
+| `ChatWindow` | Questions, answers, the question box and the Stop button |
+| `Answer` | One answer in each of its states |
+| `SourceCitation` | A citation mark, and the passage it opens |
+| `TokenUsage` | Tokens, cost and time |
+| `lib/api.ts` | API client: `fetch`, and uploads |
+| `lib/sse.ts` | Reads a stream of events with `ReadableStream` and `getReader()` |
+| `lib/citations.ts` | Splits an answer into text and citations |
+
+## Logs
+
+Each file has one JSON object per line, and `request_id` connects them.
+
+| File | One line per | Contents |
+| --- | --- | --- |
+| `app.jsonl` | Request | Endpoint, status, latency, tokens, prompt version, guardrail, outcome |
+| `cost.jsonl` | Model use | Models, tokens, estimated cost |
+| `retrieval.jsonl` | Question | Distances, chunks kept, which were cited, length of the question |
+
+`cited_share` is the share of the passages given to the model that its answer cites.
+It is a signal for retrieval precision, not a measurement of it.
+
+A cost is `null` when the model isn't in the price list in `cost_tracker.py`.
 
 ## Design Decisions
 
 ### Why ChromaDB Over Other Vector Stores?
 
-- **Zero infrastructure** — Runs as an embedded library with persistent storage
-- **Python-native** — First-class Python SDK, no separate server process needed
-- **Development friendly** — Simple API, easy to set up and debug locally
-- **Sufficient for portfolio scope** — Handles thousands of documents efficiently
+- **No extra server** — It runs inside the backend and keeps its data in a folder
+- **Enough for this size** — It handles thousands of documents on one computer
+
+The price is that only one backend process can use the folder.
 
 ### Why SSE Over WebSockets?
 
-- **Simpler protocol** — One-directional streaming fits the chat response pattern
-- **HTTP-native** — Works through standard proxies, load balancers, and CDNs
-- **Browser support** — `ReadableStream` + `getReader()` provides full control
-- **Stateless backend** — No persistent connection management required
+- **One direction is enough** — A question goes out as a normal request, and the answer streams back
+- **Plain HTTP** — It works through proxies, and can be tried with `curl`
+
+### Why Is the Document ID a Hash?
+
+Uploading the same file twice doesn't cost anything and doesn't return the same passages twice.
+A changed file is a new document.
+
+### Why One Collection per Embedding Model?
+
+Vectors from different models can't be compared.
+After a change of the embedding model the app starts with an empty list, and shows the old documents again when the model is changed back.
 
 ### Why Versioned Prompt Templates?
 
-- **Reproducibility** — Pin a specific prompt version per deployment
-- **A/B testing** — Compare response quality across prompt versions
-- **Audit trail** — Track which prompt generated which responses in logs
-- **Safe iteration** — Modify prompts without risking production regressions
+Every answer and every log line says which prompt wrote it.
+A released version is never edited: a change gets a new number.
 
-### Why Batch Embedding?
+### Why Check Citations?
 
-- **Cost efficiency** — Single API call per document instead of per-chunk
-- **Latency reduction** — One round trip vs. many sequential calls
-- **Rate limit friendly** — Consumes fewer API calls against Azure OpenAI quotas
+Models sometimes cite a passage that doesn't exist.
+Only numbers of passages that were sent to the model count, and the web app warns when an answer names no source.
 
-### Why Input Sanitization?
+### Why Doesn't the Demo Use a Small Model?
 
-- **Prompt injection defense** — Detects adversarial patterns in user queries
-- **Input validation** — Enforces length limits to prevent abuse
-- **Logged events** — Guardrail triggers are captured in structured logs for monitoring
+The demo has to work offline, right away and with the same result each time, because the tests use it as well.
+It matches words, so it needs a looser guardrail (0.9).
 
-## Scalability Considerations
+## Prompt Injection
 
-This architecture is designed for a portfolio project with moderate scale.
-For production deployment at larger scale, consider:
+There is no complete protection against it. These layers make it harder and limit the damage:
 
-- **Vector store** — Migrate from embedded ChromaDB to a managed service (Azure AI Search, Pinecone)
-- **Embedding cache** — Cache embeddings for repeated queries
-- **Horizontal scaling** — Run multiple FastAPI instances behind a load balancer
-- **Async queuing** — Use background tasks for document ingestion
-- **CDN** — Serve the Next.js frontend from a CDN edge network
+1. Questions are searched for common attack phrases, also when they are hidden with invisible or lookalike characters.
+2. Rules are in the system message. Document text is only in the user message, marked as data.
+3. Document text can't imitate the marks around passages, such as `[Chunk 9]`.
+4. The model has no tools. The worst result is a wrong answer.
+5. The web app shows answers as plain text, so a document can't add links, images or scripts to the page.
+
+A document can still contain false statements, and a model may repeat them.
+[TESTING.md](TESTING.md#results-with-a-real-model) has an example.
+
+## Limits
+
+- **No sign-in** — Everyone who can reach the app sees all documents.
+- **One backend process** — See ChromaDB above.
+- **Each question stands alone** — The model doesn't see earlier questions, so "And the second one?" doesn't work.
+- **No text recognition** — Scanned PDFs are refused.
+- **Documents can't be deleted in the app** — [DEPLOYMENT.md](DEPLOYMENT.md#data-and-backups) says how to start over.
+
+For more users or documents, the first steps would be sign-in with documents per user, a vector store with its own server, and reading files in a background job.

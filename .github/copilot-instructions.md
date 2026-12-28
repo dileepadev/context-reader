@@ -13,16 +13,19 @@
 
 ```text
 backend/          # Python — FastAPI, ingestion, retrieval, streaming, evaluation
-  prompts/        # Versioned system prompt templates (v1_system.txt, v2_system.txt)
+  prompts/        # Versioned prompt templates (v1, v2)
   tests/          # pytest unit tests
   logs/           # Structured JSON logs + cost tracking
 frontend/         # Next.js 16 — TypeScript, Tailwind CSS
   app/            # App router pages
-  components/     # ChatWindow, FileUpload, SourceCitation, TokenUsage
-  lib/            # API client (fetch + SSE)
+  components/     # ChatWindow, Answer, FileUpload, SourceCitation, TokenUsage
+  lib/            # API client (fetch + SSE), helpers and their tests
+  e2e/            # Browser tests (Playwright)
+samples/          # Made-up documents
 docs/             # Project-specific documentation
   ARCHITECTURE.md # System design and data flow
-  DEPLOYMENT.md   # Environment setup and deployment guide
+  DEPLOYMENT.md   # Docker, choosing a model, production
+  TESTING.md      # What is tested, and results with a real model
   PROJECT_PLAN.md # Source of truth for delivery phases and task tracking
 ```
 
@@ -35,7 +38,7 @@ docs/             # Project-specific documentation
 - Use `async` FastAPI endpoints.
 - Load config via `pydantic-settings` from `.env`.
 - Structured JSON logging — every request logs `request_id`, `endpoint`, `tokens_used`, `latency_ms`, `prompt_version`, `guardrail_triggered`.
-- Reuse a singleton `AsyncAzureOpenAI` client — never recreate per request.
+- Reuse the one model client from `app.state` — never create one per request.
 - Handle `429` (Rate Limit) with retry-after logic.
 - Batch embedding calls — do not call the API per chunk individually.
 - System prompts live in `backend/prompts/*.txt` — never hardcode prompt strings.
@@ -48,21 +51,22 @@ docs/             # Project-specific documentation
 
 ### ChromaDB
 
-- Use `PersistentClient(path="./chroma_db")` — not the in-memory client.
+- Use `PersistentClient` — not the in-memory client. Only `store.py` touches ChromaDB.
 - ChromaDB returns the cosine distance here (lower = more similar). Its own default is L2, so the space is set when the collection is created.
-- For cosine similarity: `metadata={"hnsw:space": "cosine"}` on collection creation.
+- For cosine distance: `configuration={"hnsw": {"space": "cosine"}}` on collection creation.
 
-### Azure OpenAI
+### Models
 
-- Generation model: `gpt-4o` via `AZURE_OPENAI_DEPLOYMENT_NAME`.
+- `AI_PROVIDER` chooses between `azure` (default), `openai` (any compatible server) and `demo` (offline, used by the tests).
+- Generation model: `gpt-4o` or its successor via `AZURE_OPENAI_DEPLOYMENT_NAME`. Azure retires `gpt-4o` between January and April 2027.
 - Embedding model: `text-embedding-3-small` via `AZURE_OPENAI_EMBEDDING_DEPLOYMENT`.
-- Always use the latest Azure OpenAI SDK. Enable connection retries and preferred regions.
+- Send `max_completion_tokens`, not `max_tokens`, and `temperature` only when it is set. Newer models reject the others.
 
 ## Git Conventions
 
-- **Commit messages**: Follow [COMMIT_MESSAGE_GUIDELINES.md](../COMMIT_MESSAGE_GUIDELINES.md) — format: `<type>(<scope>): <short message>`.
-- **Branch names**: Follow [BRANCH_NAMING_GUIDELINES.md](../BRANCH_NAMING_GUIDELINES.md) — format: `<type>/x`.
-- **PR titles**: Follow [PULL_REQUEST_GUIDELINES.md](../PULL_REQUEST_GUIDELINES.md) — format: `<type>(<branch>): <message> [#issue]`.
+- **Commit messages**: Follow [COMMIT_MESSAGE_GUIDELINES.md](../COMMIT_MESSAGE_GUIDELINES.md) — format: `<type>(<scope>): <short message> (refs #<issue>)`.
+- **Branch names**: Follow [BRANCH_NAMING_GUIDELINES.md](../BRANCH_NAMING_GUIDELINES.md) — format: `<type>/<issue>-<slug>`.
+- **PR titles**: Follow [PULL_REQUEST_GUIDELINES.md](../PULL_REQUEST_GUIDELINES.md) — format: `<type>(<scope>): <message> (fixes #<issue>)`.
 - **Changelog**: Follow [CHANGELOG.md](../CHANGELOG.md) — Added, Changed, Fixed, Removed.
 - **Versioning**: Follow [VERSIONING.md](../VERSIONING.md) — SemVer.
 

@@ -1,202 +1,59 @@
 ---
 name: deployment
-description: "Set up Docker, CI/CD, environment files, and deployment verification for the ContextReader project. Use when scaffolding infrastructure, configuring docker-compose, writing GitHub Actions workflows, or creating .env.example files."
-argument-hint: "Describe the deployment task (e.g., 'set up docker-compose for full stack')"
+description: "Change or debug Docker, Docker Compose, CI, environment files, or deployment verification for the ContextReader project. Use when editing Dockerfiles, docker-compose.yml, GitHub Actions workflows, or .env.example files."
+argument-hint: "Describe the deployment task (e.g., 'add a setting to the backend container')"
 ---
 
 # Deployment
 
 ## When to Use
 
-- Setting up Docker Compose for the full stack
-- Writing or updating Dockerfiles for backend or frontend
-- Creating or modifying GitHub Actions CI workflows
-- Creating `.env.example` files for backend or frontend
-- Verifying the deployment works end-to-end
+- Changing Docker Compose or a Dockerfile
+- Changing the CI workflow
+- Adding a setting
+- Checking that the whole app works
 
-## Docker Compose Setup
+The files themselves are the reference; don't copy them into documents.
 
-### Structure
+| File | What it does |
+| --- | --- |
+| `docker-compose.yml` | Starts both services. Settings come from `backend/.env`, or from the file in `backend/` that `ENV_FILE` names |
+| `backend/Dockerfile` | Python 3.12, two stages, user `app` (10001), data in `/data` |
+| `frontend/Dockerfile` | Node 24, standalone Next.js build, user `node` |
+| `backend/.dockerignore` | An allow-list: a new kind of file has to be added |
+| `backend/demo.env` | Starts the app offline, without an account |
+| `scripts/smoke-test.sh` | Checks a running stack from the outside |
+| `.github/workflows/ci.yml` | Markdown, backend, frontend, browser and Docker jobs |
 
-```yaml
-# docker-compose.yml (project root)
-services:
-  backend:
-    build: ./backend
-    ports:
-      - "8000:8000"
-    env_file:
-      - ./backend/.env
-    volumes:
-      - chroma_data:/app/chroma_db
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
+## Key Rules
 
-  frontend:
-    build: ./frontend
-    ports:
-      - "3000:3000"
-    env_file:
-      - ./frontend/.env
-    depends_on:
-      backend:
-        condition: service_healthy
+- Documents live in the `chroma_data` volume. Never store them in the container.
+- Never copy a `.env` file into an image.
+- Ports only listen on `127.0.0.1`, because the app has no sign-in.
+- Containers don't run as root, and the backend's file system is read-only except for `/data` and `/tmp`.
+- The backend runs as one process. ChromaDB's folder can't be shared.
+- The health check of the container uses `/health/live`. `/health` also asks the model provider.
+- `NEXT_PUBLIC_API_URL` is built into the web app, so it is a build argument.
+- Don't pass a setting on from the shell in `environment:` without a value. When the shell has none, Compose drops the value from the `.env` file.
 
-volumes:
-  chroma_data:
-```
+## Adding a Setting
 
-### Key Rules
+1. Add a typed field to `Settings` in `backend/config.py`.
+2. Explain it in `backend/.env.example`.
+3. Add it to the table in `README.md`.
 
-- ChromaDB data MUST use a named volume or bind mount for persistence.
-- Frontend depends on backend health check passing.
-- Each service reads from its own `.env` file.
-- Never copy `.env` files into Docker images.
+## GitHub Actions
 
-## Backend Dockerfile
+- Pin actions to a commit SHA, with the version in a comment. Dependabot updates both.
+- Every job has `timeout-minutes`, and the workflow only has `contents: read`.
+- CI needs no secrets: everything runs with `AI_PROVIDER=demo` or a fake server.
 
-```dockerfile
-# backend/Dockerfile
-FROM python:3.11-slim AS base
-WORKDIR /app
-
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-
-COPY . .
-
-EXPOSE 8000
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
-```
-
-### .dockerignore (backend)
-
-```text
-.env
-__pycache__/
-.pytest_cache/
-chroma_db/
-logs/
-.venv/
-```
-
-## Frontend Dockerfile
-
-```dockerfile
-# frontend/Dockerfile
-FROM node:18-alpine AS deps
-WORKDIR /app
-COPY package.json package-lock.json ./
-RUN npm ci
-
-FROM node:18-alpine AS builder
-WORKDIR /app
-COPY --from=deps /app/node_modules ./node_modules
-COPY . .
-RUN npm run build
-
-FROM node:18-alpine AS runner
-WORKDIR /app
-COPY --from=builder /app/.next ./.next
-COPY --from=builder /app/public ./public
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/package.json ./package.json
-
-EXPOSE 3000
-CMD ["npm", "start"]
-```
-
-### .dockerignore (frontend)
-
-```text
-.env
-node_modules/
-.next/
-```
-
-## Environment Files
-
-### backend/.env.example
-
-```env
-# Azure OpenAI (required)
-AZURE_OPENAI_API_KEY=your-api-key-here
-AZURE_OPENAI_ENDPOINT=https://your-resource.openai.azure.com/
-AZURE_OPENAI_DEPLOYMENT_NAME=gpt-4o
-AZURE_OPENAI_EMBEDDING_DEPLOYMENT=text-embedding-3-small
-AZURE_OPENAI_API_VERSION=2024-02-01
-
-# Application (optional)
-CHROMA_PERSIST_DIR=./chroma_db
-SIMILARITY_THRESHOLD=0.75
-MAX_INPUT_LENGTH=1000
-ACTIVE_PROMPT_VERSION=v2
-LOG_LEVEL=INFO
-```
-
-### frontend/.env.example
-
-```env
-NEXT_PUBLIC_API_URL=http://localhost:8000
-```
-
-## GitHub Actions CI
-
-```yaml
-# .github/workflows/ci.yml
-name: CI
-on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
-
-jobs:
-  backend:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: backend
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-          cache: pip
-      - run: pip install -r requirements.txt
-      - run: python -m pytest tests/ -v
-
-  frontend:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 18
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - run: npm ci
-      - run: npm run lint
-      - run: npx tsc --noEmit
-```
-
-## Verification Checklist
-
-After deployment, confirm all of these pass:
+## Verification
 
 ```bash
-# Backend health
-curl -f http://localhost:8000/health
-
-# Swagger docs
-curl -f http://localhost:8000/docs
-
-# Frontend loads
-curl -f http://localhost:3000
+ENV_FILE=demo.env docker compose up --build --detach --wait
+./scripts/smoke-test.sh
+docker compose down
 ```
+
+`docker compose down --volumes` also deletes all documents.

@@ -84,9 +84,9 @@ After:  `- [x] Retrieval guardrail filtering (distance threshold 0.75)`
 - [x] Backend unit tests for ingestion, retrieval, sanitizer, and cost tracking
 - [x] Frontend lint and type checks passing
 - [x] End-to-end manual test using sample documents
-- [ ] Documentation completion in `docs/ARCHITECTURE.md` and `docs/DEPLOYMENT.md`
-- [ ] README accuracy for quick start and API overview
-- [ ] Changelog update for v0.1.0
+- [x] Documentation completion in `docs/ARCHITECTURE.md` and `docs/DEPLOYMENT.md`
+- [x] README accuracy for quick start and API overview
+- [x] Changelog update for v0.1.0
 
 ## Technical Baselines
 
@@ -135,7 +135,7 @@ After:  `- [x] Retrieval guardrail filtering (distance threshold 0.75)`
 - [x] Prompt injection attempts are detected and blocked
 - [x] Backend tests pass (`python -m pytest tests/ -v`)
 - [x] Frontend checks pass (`npm run lint && npx tsc --noEmit`)
-- [x] Application runs via `docker-compose up --build`
+- [x] Application runs via `docker compose up --build`
 - [x] Structured logs include request metadata, latency, and tokens
 
 ## Post-v0.1.0 Backlog

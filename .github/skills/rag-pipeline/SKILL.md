@@ -17,7 +17,7 @@ argument-hint: "Describe the pipeline change (e.g., 'add metadata filtering to r
 
 ```text
 INGESTION: Upload → Parse → Chunk → Embed → Store in ChromaDB
-QUERY:     Question → Embed → Search ChromaDB → Guardrail → Build Prompt → Stream GPT-4o → Citations
+QUERY:     Question → Injection Check → Embed → Search ChromaDB → Guardrail → Build Prompt → Stream Answer → Check Citations
 ```
 
 ## Ingestion Procedure
