@@ -39,10 +39,12 @@ Details: [Retrieval patterns](./references/retrieval-patterns.md).
 
 ## Streaming Generation Procedure
 
-1. **Load prompt** — Read from `backend/prompts/{ACTIVE_PROMPT_VERSION}_system.txt`.
-2. **Assemble** — System prompt + retrieved chunks (with `[Chunk N]` labels) + user question.
-3. **Stream** — Use `AsyncAzureOpenAI` with `stream=True`, yield SSE events.
-4. **Track** — Log `prompt_tokens`, `completion_tokens`, estimated cost to `logs/cost.jsonl`.
+1. **Load prompt** — `load_prompt(ACTIVE_PROMPT_VERSION)` reads `backend/prompts/{version}_system.txt` and `{version}_user.txt` at startup.
+2. **Assemble** — Rules in the system message. The chunks, labelled `[Chunk N]`, and the question in the user message.
+3. **Stream** — `ai.stream_chat()` first, then the response starts. Events: `sources`, `token`, `done`, `error`.
+4. **Track** — Citations are checked against the sources; tokens and cost go into the `done` event and `logs/cost.jsonl`.
+
+A failure before the first event has a proper status code. A later one becomes an `error` event. When the client leaves, the model call is closed and the request is still logged.
 
 ## Error Handling
 

@@ -56,10 +56,10 @@ After:  `- [x] Retrieval guardrail filtering (distance threshold 0.75)`
 ### Phase 2 - Retrieval and Generation
 
 - [x] Retrieval guardrail filtering (distance threshold 0.75)
-- [ ] Versioned system prompts (`prompts/v1_system.txt`, `prompts/v2_system.txt`)
-- [ ] Prompt assembly using retrieved context + user query
-- [ ] SSE streaming endpoint (`/chat`) using singleton `AsyncAzureOpenAI`
-- [ ] Inline source citations in generated responses
+- [x] Versioned system prompts (`prompts/v1_system.txt`, `prompts/v2_system.txt`)
+- [x] Prompt assembly using retrieved context + user query
+- [x] SSE streaming endpoint (`/chat`) using singleton `AsyncAzureOpenAI`
+- [x] Inline source citations in generated responses
 - [x] Token usage and cost tracking per request
 - [x] Prompt injection detection via sanitizer
 - [x] Retrieval evaluation logging (precision signals)
@@ -81,7 +81,7 @@ After:  `- [x] Retrieval guardrail filtering (distance threshold 0.75)`
 
 - [ ] Docker Compose setup (frontend + backend + persistent volume)
 - [ ] GitHub Actions CI for backend tests and frontend checks
-- [ ] Backend unit tests for ingestion, retrieval, sanitizer, and cost tracking
+- [x] Backend unit tests for ingestion, retrieval, sanitizer, and cost tracking
 - [ ] Frontend lint and type checks passing
 - [ ] End-to-end manual test using sample documents
 - [ ] Documentation completion in `docs/ARCHITECTURE.md` and `docs/DEPLOYMENT.md`
@@ -132,11 +132,11 @@ After:  `- [x] Retrieval guardrail filtering (distance threshold 0.75)`
 - [ ] Every answer includes inline source citations
 - [x] Low-confidence retrievals are filtered
 - [ ] Token usage and cost are displayed per response
-- [ ] Prompt injection attempts are detected and blocked
-- [ ] Backend tests pass (`python -m pytest tests/ -v`)
+- [x] Prompt injection attempts are detected and blocked
+- [x] Backend tests pass (`python -m pytest tests/ -v`)
 - [ ] Frontend checks pass (`npm run lint && npx tsc --noEmit`)
 - [ ] Application runs via `docker-compose up --build`
-- [ ] Structured logs include request metadata, latency, and tokens
+- [x] Structured logs include request metadata, latency, and tokens
 
 ## Post-v0.1.0 Backlog
 
