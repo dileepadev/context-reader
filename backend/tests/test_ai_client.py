@@ -37,7 +37,7 @@ def embedding_reply(request: httpx2.Request) -> httpx2.Response:
     usage = {"prompt_tokens": len(texts), "total_tokens": len(texts)}
     # Out of order on purpose: the index says where each one belongs.
     return httpx2.Response(
-        200, json={"object": "list", "model": "m", "data": data[::-1], "usage": usage}
+        200, json={"object": "list", "model": "embedding-x", "data": data[::-1], "usage": usage}
     )
 
 
@@ -83,7 +83,7 @@ async def test_chunks_are_embedded_in_one_call() -> None:
 
     result = await make_client(handler).embed(["a", "bb", "ccc"])
     assert result.vectors == [[1.0], [2.0], [3.0]]
-    assert (result.tokens, result.model) == (3, "text-embedding-3-small")
+    assert (result.tokens, result.model) == (3, "embedding-x")
     (request,) = requests
     assert request.url.path == "/openai/deployments/text-embedding-3-small/embeddings"
     assert request.url.params["api-version"] == "2024-10-21"

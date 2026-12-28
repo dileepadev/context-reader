@@ -149,6 +149,7 @@ class OpenAIClient:
     async def embed(self, texts: Sequence[str]) -> Embeddings:
         vectors: list[list[float]] = []
         tokens = 0
+        model = self.embedding_model
         with provider_errors("embeddings"):
             for start in range(0, len(texts), EMBEDDING_BATCH):
                 batch = list(texts[start : start + EMBEDDING_BATCH])
@@ -160,8 +161,9 @@ class OpenAIClient:
 
                 response = await with_retry("embeddings", call)
                 vectors += [item.embedding for item in sorted(response.data, key=lambda d: d.index)]
+                model = response.model or model  # on Azure ours is the deployment's name
                 tokens += response.usage.prompt_tokens if response.usage else 0
-        return Embeddings(vectors, tokens, self.embedding_model)
+        return Embeddings(vectors, tokens, model)
 
     async def stream_chat(self, messages: Sequence[ChatMessage]) -> ChatStream:
         """Returns once the provider has accepted the request; the text follows as it is written."""
