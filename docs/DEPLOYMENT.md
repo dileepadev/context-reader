@@ -1,166 +1,168 @@
 # Deployment
 
-This guide covers all deployment options for ContextReader.
-
-## Prerequisites
-
-- [Python 3.11+](https://www.python.org/downloads/)
-- [Node.js 18+](https://nodejs.org/)
-- [Docker](https://docs.docker.com/get-docker/) and Docker Compose (for containerized deployment)
-- An Azure OpenAI resource with the following deployments:
-  - `GPT-4o` (chat completion)
-  - `text-embedding-3-small` (embeddings)
-
-## Environment Setup
-
-### 1. Create Your Environment Files
-
-Each sub-project has its own `.env.example`:
-
-```bash
-cp backend/.env.example backend/.env
-cp frontend/.env.example frontend/.env
-```
-
-### 2. Configure Azure OpenAI Credentials
-
-Edit `backend/.env`:
-
-```env
-# Required — Azure OpenAI
-AZURE_OPENAI_API_KEY=your-api-key-here
-AZURE_OPENAI_ENDPOINT=https://your-resource.openai.azure.com/
-AZURE_OPENAI_DEPLOYMENT_NAME=gpt-4o
-AZURE_OPENAI_EMBEDDING_DEPLOYMENT=text-embedding-3-small
-AZURE_OPENAI_API_VERSION=2024-02-01
-
-# Optional — Application
-CHROMA_PERSIST_DIR=./chroma_db
-SIMILARITY_THRESHOLD=0.75
-MAX_INPUT_LENGTH=1000
-ACTIVE_PROMPT_VERSION=v2
-LOG_LEVEL=INFO
-```
-
-> **Security:** Never commit `.env` to version control.
-> Both `.gitignore` files already exclude it.
-
-### 3. Azure OpenAI Resource Setup
-
-If you do not yet have an Azure OpenAI resource:
-
-1. Go to the [Azure Portal](https://portal.azure.com/)
-2. Create an **Azure OpenAI** resource
-3. Deploy the following models:
-   - `gpt-4o` — for chat completion
-   - `text-embedding-3-small` — for document embeddings
-4. Copy the **endpoint** and **API key** from the resource's Keys and Endpoint page
+This guide covers running ContextReader with Docker or directly, choosing a model, and what to add before other people use it.
 
 ## Docker Compose (Recommended)
 
-The simplest way to run the full stack:
+You need [Docker][docker] with Compose 2.24 or newer.
 
 ```bash
-docker-compose up --build
+cp backend/.env.example backend/.env    # then edit it, see "Choosing a Model"
+docker compose up --build
 ```
 
-This starts:
+To try the app without an account:
+
+```bash
+ENV_FILE=demo.env docker compose up --build
+```
 
 | Service | URL | Description |
 | --- | --- | --- |
-| Frontend | <http://localhost:3000> | Next.js chat interface |
-| Backend | <http://localhost:8000> | FastAPI REST API |
-| API Docs | <http://localhost:8000/docs> | Swagger UI |
+| Frontend | <http://localhost:3000> | The web app |
+| Backend | <http://localhost:8000> | The API |
+| API docs | <http://localhost:8000/docs> | Swagger UI |
 
-To stop:
+`docker compose down` stops the app and keeps the data.
+
+Both ports only accept connections from the same computer.
+Neither container runs as root, and the backend can only write to its data and to `/tmp`.
+
+To check a running stack from the outside (this uploads a small text file):
 
 ```bash
-docker-compose down
+./scripts/smoke-test.sh
 ```
 
-To rebuild after code changes:
+## Choosing a Model
+
+`AI_PROVIDER` in `backend/.env` decides where the models run.
+
+### Azure OpenAI
+
+1. Create an **Azure OpenAI** resource in the [Azure Portal](https://portal.azure.com/).
+2. Deploy a chat model and an embedding model.
+3. Copy the endpoint and a key from the resource into `backend/.env`:
+
+```env
+AI_PROVIDER=azure
+AZURE_OPENAI_API_KEY=your-api-key
+AZURE_OPENAI_ENDPOINT=https://your-resource.openai.azure.com/
+AZURE_OPENAI_DEPLOYMENT_NAME=gpt-4o
+AZURE_OPENAI_EMBEDDING_DEPLOYMENT=text-embedding-3-small
+AZURE_OPENAI_API_VERSION=2024-10-21
+```
+
+The two deployment names are the ones you chose in Azure. They don't have to match the names of the models.
+Older API versions can't report the tokens of a streamed answer.
+
+**Azure retires `gpt-4o`.**
+Version `2024-05-13` goes on 14 January 2027, `2024-08-06` and `2024-11-20` on 14 April 2027.
+For a new deployment choose one of the [replacements Azure lists][retirements], such as `gpt-5.1`.
+Only the deployment name changes.
+Leave `TEMPERATURE` empty for models that reject it.
+
+### OpenAI, Ollama and Other Compatible Servers
+
+```env
+AI_PROVIDER=openai
+OPENAI_API_KEY=your-api-key
+OPENAI_CHAT_MODEL=gpt-4o
+```
+
+With [Ollama](https://ollama.com/) nothing leaves your computer.
+It needs an embedding model too, for example `ollama pull bge-m3`:
+
+```env
+AI_PROVIDER=openai
+OPENAI_BASE_URL=http://localhost:11434/v1
+OPENAI_CHAT_MODEL=qwen3:4b-instruct
+OPENAI_EMBEDDING_MODEL=bge-m3
+```
+
+In Docker, use `http://host.docker.internal:11434/v1`.
+On Linux, Ollama then also has to listen on Docker's network (`OLLAMA_HOST`), not only on `127.0.0.1`.
+
+### Tuning the Guardrail
+
+`SIMILARITY_THRESHOLD` is the largest cosine distance a passage may have.
+The right value depends on the embedding model and the documents, and `0.75` is only a starting point.
 
 ```bash
-docker-compose up --build
+curl "http://localhost:8000/retrieve?query=What+may+a+hotel+cost"
 ```
 
-### Persistent Data
+Ask a few questions your documents answer and a few they don't, compare `best_distance`, and choose a value in between.
+`logs/retrieval.jsonl` has the same numbers for every question that was asked.
 
-ChromaDB data is stored in a Docker volume mapped to `./chroma_db`.
-This directory persists between container restarts.
+## Without Docker
 
-## Local Development (Without Docker)
-
-### Backend
+You need [Python 3.11+](https://www.python.org/downloads/) and [Node.js 22.18+](https://nodejs.org/).
 
 ```bash
 cd backend
 python -m venv .venv
-source .venv/bin/activate       # Linux/macOS
-# .venv\Scripts\activate        # Windows
+source .venv/bin/activate       # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
+cp .env.example .env            # then edit it
 uvicorn main:app --reload --port 8000
 ```
 
-Verify the backend is running:
-
-```bash
-curl http://localhost:8000/health
-```
-
-### Frontend
+In a second terminal:
 
 ```bash
 cd frontend
 npm install
+cp .env.example .env.local
 npm run dev
 ```
 
-The frontend runs at <http://localhost:3000> and connects to the backend at <http://localhost:8000>.
+`curl http://localhost:8000/health` answers with `503` and names the part that doesn't work when something is missing.
 
-## Running Tests
+For a production build of the web app, use `npm run build` and `npm run start`.
 
-### Backend Tests
+## Data and Backups
+
+| What | Docker | Without Docker |
+| --- | --- | --- |
+| Documents | Volume `chroma_data` | `backend/chroma_db/` |
+| Logs | Volume `logs` | `backend/logs/` |
+
+The store contains the full text of all documents.
+The original files are not kept.
+
+To back it up, stop the backend first:
 
 ```bash
-cd backend
-python -m pytest tests/ -v
+docker compose stop backend
+docker compose cp backend:/data/chroma ./chroma-backup
+docker compose start backend
 ```
 
-### Frontend Lint and Type Check
+To start over, `docker compose down --volumes` deletes **all documents and logs**.
 
-```bash
-cd frontend
-npm run lint
-npx tsc --noEmit
-```
+Log files are not rotated or deleted by the app.
+They don't contain questions or answers unless `LOG_QUERY_TEXT=true`.
 
-## Production Considerations
+## Before Other People Use It
 
-### Performance
+ContextReader has no sign-in, and is made for one person or a trusted group.
+Before you put it on a network:
 
-- **Singleton client** — The `AsyncAzureOpenAI` client is created once at startup and reused for all requests.
-- **Batch embeddings** — All chunks from a document are embedded in a single API call.
-- **Streaming** — Responses are streamed token-by-token via SSE, reducing time-to-first-token.
+- **Add sign-in** in front of both the frontend and the backend, for example with a reverse proxy.
+  Otherwise anyone can read all documents and spend your tokens.
+- **Use HTTPS**, and set the addresses that people use:
+  `CORS_ORIGINS=https://reader.example.com` in `backend/.env`, and
+  `NEXT_PUBLIC_API_URL=https://reader-api.example.com docker compose up --build` for the web app.
+- **Limit requests** in the proxy, and set a budget at the model provider. The app has no rate limit of its own.
+- **Don't buffer `/chat`** in the proxy, or answers arrive in one piece.
+  The backend sends `X-Accel-Buffering: no`, which nginx understands.
+- **Keep query strings out of access logs.** Questions are part of the URL of `/chat`.
+- **Run one backend process.** ChromaDB's folder can't be shared, so don't add workers or replicas.
+- **Check the licence of PyMuPDF** (AGPL or commercial). It can matter when others use the app over a network.
 
-### Security
+`/health/live` is for restarting a container that hangs.
+`/health` also asks the model provider, so use it for monitoring, not for restarts.
 
-- All credentials are loaded from environment variables — never hardcoded.
-- Prompt injection detection runs on every user query before processing.
-- Input length is capped via `MAX_INPUT_LENGTH`.
-- CORS is configured to allow only the frontend origin.
-
-### Monitoring
-
-- Structured JSON logs are written to `backend/logs/` with:
-  - `request_id` for tracing
-  - `latency_ms` for performance monitoring
-  - `tokens_used` for cost tracking
-  - `guardrail_triggered` for safety monitoring
-  - `prompt_version` for experiment tracking
-
-### Scaling
-
-- **Horizontal scaling** — Run multiple FastAPI workers behind a reverse proxy (nginx, Caddy).
-- **Volume persistence** — Ensure the ChromaDB directory is mounted on persistent storage.
-- **Rate limiting** — The backend handles Azure OpenAI `429` responses with retry-after logic.
+[docker]: https://docs.docker.com/get-docker/
+[retirements]: https://learn.microsoft.com/azure/ai-services/openai/concepts/model-retirements

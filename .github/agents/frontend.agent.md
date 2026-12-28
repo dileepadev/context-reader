@@ -11,11 +11,13 @@ You are a frontend engineer for the ContextReader project — a RAG document cha
 
 - `frontend/app/layout.tsx` — Root layout
 - `frontend/app/page.tsx` — Main chat page
-- `frontend/components/ChatWindow.tsx` — Message list + streamed answer rendering
-- `frontend/components/FileUpload.tsx` — Drag-and-drop document uploader with progress
-- `frontend/components/SourceCitation.tsx` — Cited chunk display, highlight on hover
-- `frontend/components/TokenUsage.tsx` — Per-response cost display badge
-- `frontend/lib/api.ts` — API client (fetch + SSE consumer)
+- `frontend/components/Workspace.tsx` — The page's state: documents and uploads
+- `frontend/components/ChatWindow.tsx` — Conversation, question box, Stop button
+- `frontend/components/Answer.tsx` — One answer in each of its states
+- `frontend/components/FileUpload.tsx` — Adding files by picking or dropping
+- `frontend/components/SourceCitation.tsx` — Citation mark and the passage it opens
+- `frontend/components/TokenUsage.tsx` — Tokens, cost and time
+- `frontend/lib/api.ts` — API client; `lib/sse.ts` reads event streams
 
 ## Conventions
 
@@ -31,10 +33,13 @@ You are a frontend engineer for the ContextReader project — a RAG document cha
 - DO NOT hardcode backend URLs — use environment variables.
 - DO NOT install UI libraries unless explicitly asked (no MUI, Chakra, etc.).
 - ALWAYS maintain TypeScript strict mode — no `any` types.
+- ALWAYS show model output and document text as plain text, never as HTML.
 
 ## Tests
 
-Run: `cd frontend && npm run lint && npx tsc --noEmit`
+Run: `cd frontend && npm run lint && npx tsc --noEmit && npm test`
+
+Browser tests: `cd frontend && npm run e2e`
 
 ## After Completing a Task
 
