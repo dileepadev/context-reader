@@ -1,0 +1,6 @@
+# Only what the server needs. Everything else, .env above all, stays out of the image.
+*
+!*.py
+!prompts/
+!requirements.txt
+**/__pycache__/

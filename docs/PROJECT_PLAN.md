@@ -79,7 +79,7 @@ After:  `- [x] Retrieval guardrail filtering (distance threshold 0.75)`
 
 ### Phase 4 - Integration and Release Readiness
 
-- [ ] Docker Compose setup (frontend + backend + persistent volume)
+- [x] Docker Compose setup (frontend + backend + persistent volume)
 - [x] GitHub Actions CI for backend tests and frontend checks
 - [x] Backend unit tests for ingestion, retrieval, sanitizer, and cost tracking
 - [x] Frontend lint and type checks passing
@@ -135,7 +135,7 @@ After:  `- [x] Retrieval guardrail filtering (distance threshold 0.75)`
 - [x] Prompt injection attempts are detected and blocked
 - [x] Backend tests pass (`python -m pytest tests/ -v`)
 - [x] Frontend checks pass (`npm run lint && npx tsc --noEmit`)
-- [ ] Application runs via `docker-compose up --build`
+- [x] Application runs via `docker-compose up --build`
 - [x] Structured logs include request metadata, latency, and tokens
 
 ## Post-v0.1.0 Backlog

@@ -1,0 +1,47 @@
+# The whole app: docker compose up --build
+#
+# Settings come from backend/.env. To try the app without an account:
+#   ENV_FILE=demo.env docker compose up --build
+
+services:
+  backend:
+    build: ./backend
+    env_file:
+      - path: ./backend/${ENV_FILE:-.env}
+        required: false
+    environment:
+      - CHROMA_PERSIST_DIR=/data/chroma
+      - LOG_DIR=/data/logs
+    ports:
+      # Only this computer can connect: the app has no sign-in.
+      - "127.0.0.1:8000:8000"
+    extra_hosts:
+      # Lets OPENAI_BASE_URL=http://host.docker.internal:11434/v1 reach Ollama on this computer.
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - chroma_data:/data/chroma
+      - logs:/data/logs
+    read_only: true
+    tmpfs:
+      - /tmp # uploads pass through here
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+volumes:
+  chroma_data:
+  logs:
