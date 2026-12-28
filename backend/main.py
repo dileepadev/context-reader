@@ -21,6 +21,7 @@ from logging_config import (
     logger,
 )
 from retrieval import Retrieval, retrieve
+from sanitizer import clean_question
 from store import Document, DocumentStore
 
 
@@ -42,6 +43,12 @@ def get_ai(request: Request) -> AIClient:
     return ai
 
 
+def get_question(request: Request, query: str) -> str:
+    """The question from the URL, checked. Nothing else runs when it is refused."""
+    return clean_question(query, request.app.state.settings.max_input_length)
+
+
+Question = Annotated[str, Depends(get_question)]
 Store = Annotated[DocumentStore, Depends(get_store)]
 AI = Annotated[AIClient, Depends(get_ai)]
 
@@ -126,10 +133,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return await store.documents()
 
     @app.get("/retrieve")
-    async def search(query: str, ai: AI, store: Store) -> Retrieval:
+    async def search(question: Question, ai: AI, store: Store) -> Retrieval:
         """The chunks an answer to this question would be based on."""
         result = await retrieve(
-            query, ai, store, top_k=settings.top_k, threshold=settings.distance_threshold
+            question, ai, store, top_k=settings.top_k, threshold=settings.distance_threshold
         )
         add_to_request_log(
             tokens_used=result.tokens, guardrail_triggered=result.retrieval.guardrail_triggered
