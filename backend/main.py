@@ -1,5 +1,6 @@
 """The FastAPI app: routes, shared resources and CORS."""
 
+import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Annotated, Any
@@ -22,9 +23,11 @@ from logging_config import (
     configure_logging,
     logger,
 )
-from retrieval import Retrieval, retrieve
+from prompts import load_prompt
+from retrieval import Retrieval, RetrievalResult, retrieve
 from sanitizer import clean_question
 from store import Document, DocumentStore
+from streaming import Answer, AnswerResponse
 
 
 def get_store(request: Request) -> DocumentStore:
@@ -67,6 +70,7 @@ async def check_provider(ai: AIClient | None) -> str:
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
+    prompt = load_prompt(settings.active_prompt_version)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -135,16 +139,34 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         """What has been uploaded, the newest first."""
         return await store.documents()
 
+    async def find_sources(question: str, ai: AIClient, store: DocumentStore) -> RetrievalResult:
+        return await retrieve(
+            question, ai, store, top_k=settings.top_k, threshold=settings.distance_threshold
+        )
+
     @app.get("/retrieve")
     async def search(question: Question, ai: AI, store: Store) -> Retrieval:
         """The chunks an answer to this question would be based on."""
-        result = await retrieve(
-            question, ai, store, top_k=settings.top_k, threshold=settings.distance_threshold
-        )
+        result = await find_sources(question, ai, store)
         record_cost(result.embedding)
         log_retrieval(question, result.retrieval, include_text=settings.log_query_text)
         add_to_request_log(guardrail_triggered=result.retrieval.guardrail_triggered)
         return result.retrieval
+
+    @app.get("/chat", response_class=AnswerResponse)
+    async def chat(question: Question, ai: AI, store: Store) -> AnswerResponse:
+        """Answers a question from the documents, as Server-Sent Events (see streaming.py).
+
+        The model has accepted the question before the response starts, so failures up to then
+        have a proper status code. Later ones become an `error` event.
+        """
+        started = time.perf_counter()
+        result = await find_sources(question, ai, store)
+        answer = Answer(
+            question, result, prompt, started=started, log_question=settings.log_query_text
+        )
+        await answer.open(ai)
+        return AnswerResponse(answer)
 
     return app
 

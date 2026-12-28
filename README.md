@@ -225,7 +225,7 @@ The response streams as Server-Sent Events with token-by-token output and source
 | `CHROMA_PERSIST_DIR` | No | ChromaDB storage path (default: `./chroma_db`) |
 | `SIMILARITY_THRESHOLD` | No | Largest cosine distance a chunk may have (default: `0.75`) |
 | `MAX_INPUT_LENGTH` | No | Max query character length (default: `1000`) |
-| `ACTIVE_PROMPT_VERSION` | No | System prompt version (default: `v1`) |
+| `ACTIVE_PROMPT_VERSION` | No | Prompt in `backend/prompts/` (default: `v2`; `v1` doesn't ask for citations) |
 | `LOG_LEVEL` | No | Logging level (default: `INFO`) |
 
 ## Testing

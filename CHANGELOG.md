@@ -24,6 +24,7 @@ Changes are organized into the following categories:
 - `GET /retrieve` finds the 5 closest chunks to a question and drops those too far away to support an answer (`SIMILARITY_THRESHOLD`) (#7)
 - Questions are checked first: empty, too long (`MAX_INPUT_LENGTH`) and the common prompt injection attacks are refused, also when hidden with invisible or lookalike characters (#9)
 - Tokens and estimated cost of every request in `logs/cost.jsonl`, and retrieval signals in `logs/retrieval.jsonl`; the text of questions is only logged with `LOG_QUERY_TEXT` (#10)
+- `GET /chat` streams an answer as Server-Sent Events with its sources, checked `[Chunk N]` citations, tokens and cost; without a good source it says so instead of asking the model (#11)
 
 <!-- e.g., -->
 <!-- Unreleased -->

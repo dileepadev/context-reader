@@ -114,9 +114,11 @@ def _app_error(error: openai.APIError) -> AppError:
 
 
 class OpenAIChatStream:
-    def __init__(self, stream: openai.AsyncStream[openai.types.chat.ChatCompletionChunk]) -> None:
+    def __init__(
+        self, stream: openai.AsyncStream[openai.types.chat.ChatCompletionChunk], model: str
+    ) -> None:
         self._stream = stream
-        self.model = ""
+        self.model = model  # until the provider says which version it is
         self.usage: Usage | None = None
         self.finish_reason: str | None = None
 
@@ -179,7 +181,7 @@ class OpenAIClient:
             )
 
         with provider_errors("chat"):
-            return OpenAIChatStream(await with_retry("chat", call))
+            return OpenAIChatStream(await with_retry("chat", call), self.chat_model)
 
     async def check(self) -> None:
         """Lists the models, which is free. A good result is remembered for a minute."""
