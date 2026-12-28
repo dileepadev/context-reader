@@ -9,7 +9,9 @@
 ContextReader is a full-stack **Retrieval-Augmented Generation (RAG)** application that lets users upload documents (PDF, DOCX, TXT) and have natural language conversations with their content.
 Every answer is grounded in your documents with **inline source citations**, so you always know where the information comes from.
 
-![A question about a staff handbook, answered with a numbered source that opens the page it comes from](docs/assets/chat.png)
+![ContextReader in dark mode: a question about a staff handbook, answered with a numbered source that opens the page it comes from](docs/assets/chat-dark.png)
+
+The app follows your system's setting. It also has a [light mode](docs/assets/chat.png).
 
 ### Key Features
 
