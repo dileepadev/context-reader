@@ -1,7 +1,15 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 
-import { ApiError, describe, getDocuments, isAbort, streamChat, uploadDocument } from "./api.ts";
+import {
+  ApiError,
+  canRetry,
+  describe,
+  getDocuments,
+  isAbort,
+  streamChat,
+  uploadDocument,
+} from "./api.ts";
 import { parseEvent, readEvents } from "./sse.ts";
 import type { ChatEvent } from "./types.ts";
 
@@ -127,6 +135,13 @@ test("errors from the server, a proxy and the network all have a message", async
   assert.equal(error.code, "unreachable");
   assert.equal(describe(error), error.message);
   assert.doesNotMatch(describe(new Error("secret detail")), /secret/);
+});
+
+test("a refused question is not worth repeating", () => {
+  const error = (code: string) => new ApiError({ code, message: "", request_id: null });
+  assert.equal(canRetry(error("prompt_injection")), false);
+  assert.equal(canRetry(error("provider_busy")), true);
+  assert.equal(canRetry(new Error()), true);
 });
 
 test("an upload says whether the file was new", async () => {

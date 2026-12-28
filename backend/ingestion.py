@@ -174,7 +174,7 @@ async def ingest(
         filename=name,
         pages=len(pages) if pages[0].number else None,
         chunks=len(chunks),
-        uploaded_at=datetime.now(UTC).isoformat(timespec="seconds"),
+        uploaded_at=datetime.now(UTC).isoformat(timespec="milliseconds"),
     )
     await store.add(document, chunks, embeddings.vectors)
     return IngestResult(document, ModelCall(embeddings.model, embeddings.tokens))

@@ -68,14 +68,14 @@ After:  `- [x] Retrieval guardrail filtering (distance threshold 0.75)`
 ### Phase 3 - Frontend Experience
 
 - [x] Next.js 16 App Router setup with TypeScript strict mode
-- [ ] `ChatWindow` with message history and streaming state
-- [ ] `FileUpload` with drag-and-drop and file validation
+- [x] `ChatWindow` with message history and streaming state
+- [x] `FileUpload` with drag-and-drop and file validation
 - [x] SSE reader (`fetch` + `ReadableStream` + `getReader()`)
-- [ ] `SourceCitation` component for chunk references
-- [ ] `TokenUsage` component for token and cost visibility
-- [ ] Responsive layout with Tailwind CSS
+- [x] `SourceCitation` component for chunk references
+- [x] `TokenUsage` component for token and cost visibility
+- [x] Responsive layout with Tailwind CSS
 - [x] API client implementation in `frontend/lib/api.ts`
-- [ ] Clear loading, empty, and error states
+- [x] Clear loading, empty, and error states
 
 ### Phase 4 - Integration and Release Readiness
 
@@ -127,11 +127,11 @@ After:  `- [x] Retrieval guardrail filtering (distance threshold 0.75)`
 
 ## Definition of Done (v0.1.0)
 
-- [ ] User can upload a PDF, DOCX, or TXT file
-- [ ] User can ask a question and receive a streamed answer
+- [x] User can upload a PDF, DOCX, or TXT file
+- [x] User can ask a question and receive a streamed answer
 - [ ] Every answer includes inline source citations
 - [x] Low-confidence retrievals are filtered
-- [ ] Token usage and cost are displayed per response
+- [x] Token usage and cost are displayed per response
 - [x] Prompt injection attempts are detected and blocked
 - [x] Backend tests pass (`python -m pytest tests/ -v`)
 - [x] Frontend checks pass (`npm run lint && npx tsc --noEmit`)
