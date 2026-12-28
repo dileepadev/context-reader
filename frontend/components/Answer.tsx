@@ -110,9 +110,9 @@ export function Answer({ exchange, onRetry }: { exchange: Exchange; onRetry?: ()
       </div>
 
       {cited.length > 0 && (
-        <section aria-label="Sources">
-          <ul className="space-y-2">{sources.filter(isCited).map(show)}</ul>
-        </section>
+        <ul aria-label="Sources" className="space-y-2">
+          {sources.filter(isCited).map(show)}
+        </ul>
       )}
       {status === "done" && others.length > 0 && (
         <details className="text-sm">

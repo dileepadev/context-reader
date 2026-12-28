@@ -14,6 +14,7 @@ This folder contains project-specific technical documentation for ContextReader.
 | --- | --- |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | System design, data flow, component design, and design decisions |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | Environment setup, Docker Compose, local dev, and production guide |
+| [TESTING.md](TESTING.md) | What is tested, and results with a real model |
 | [PROJECT_PLAN.md](PROJECT_PLAN.md) | Delivery phases, detailed checklist, release gate, and backlog |
 
 ## Community and Governance Files
