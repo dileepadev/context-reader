@@ -1,11 +1,11 @@
-FROM python:3.12-slim AS packages
+FROM python:3.15-slim AS packages
 WORKDIR /app
 RUN python -m venv /venv
 COPY requirements.txt .
 # The cache keeps downloads between builds, and out of the image.
 RUN --mount=type=cache,target=/root/.cache/pip /venv/bin/pip install -r requirements.txt
 
-FROM python:3.12-slim
+FROM python:3.15-slim
 ENV PATH=/venv/bin:$PATH \
     PYTHONUNBUFFERED=1 \
     CHROMA_PERSIST_DIR=/data/chroma \
