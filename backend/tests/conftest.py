@@ -12,7 +12,10 @@ from main import create_app
 def settings(tmp_path: Path) -> Settings:
     """Settings that ignore the developer's own .env and write to a temporary folder."""
     return Settings(
-        _env_file=None, chroma_persist_dir=tmp_path / "chroma", log_dir=tmp_path / "logs"
+        _env_file=None,
+        ai_provider="demo",
+        chroma_persist_dir=tmp_path / "chroma",
+        log_dir=tmp_path / "logs",
     )
 
 

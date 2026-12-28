@@ -95,6 +95,7 @@ httpx==0.29.0
     #   langchain-core
 httpx2==2.18.2
     # via
+    #   -r requirements.in
     #   huggingface-hub
     #   langsmith
     #   openai

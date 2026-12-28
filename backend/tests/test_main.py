@@ -6,8 +6,9 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from config import Settings
+from demo_client import DemoClient
 from errors import AppError
-from main import create_app
+from main import AI, create_app
 from store import DocumentStore
 
 
@@ -99,3 +100,32 @@ def test_only_the_web_app_may_call_from_a_browser(client: TestClient) -> None:
     other = client.get("/health/live", headers={"Origin": "https://evil.example"})
     assert allowed.headers["access-control-allow-origin"] == "http://localhost:3000"
     assert "access-control-allow-origin" not in other.headers
+
+
+def test_health_reports_a_failing_provider(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def broken(_: DemoClient) -> None:
+        raise AppError(503, "provider_unreachable", "No.")
+
+    monkeypatch.setattr(DemoClient, "check", broken)
+    response = client.get("/health")
+    assert response.status_code == 503
+    assert response.json()["checks"] == {"chromadb": "ok", "ai_provider": "provider_unreachable"}
+
+
+def test_the_server_starts_without_credentials(settings: Settings) -> None:
+    app = create_app(settings.model_copy(update={"ai_provider": "azure"}))
+
+    @app.get("/needs-ai")
+    async def needs_ai(ai: AI) -> str:
+        return ai.embedding_model
+
+    with TestClient(app) as client:
+        health = client.get("/health")
+        response = client.get("/needs-ai")
+    assert health.status_code == 503
+    assert health.json()["checks"]["ai_provider"] == "not configured"
+    assert response.status_code == 503
+    assert response.json()["error"]["code"] == "provider_not_configured"
+    assert "AZURE_OPENAI_API_KEY and AZURE_OPENAI_ENDPOINT" in response.json()["error"]["message"]

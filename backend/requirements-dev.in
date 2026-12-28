@@ -1,7 +1,6 @@
 # Tools for tests and checks. After a change, regenerate requirements-dev.txt:
 #   uv pip compile requirements-dev.in -o requirements-dev.txt --universal --python-version 3.11
 -r requirements.txt
-httpx>=0.28,<1
 mypy>=2.5,<3
 pytest>=9.2,<10
 pytest-asyncio>=1.5,<2
