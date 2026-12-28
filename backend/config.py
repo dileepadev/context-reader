@@ -38,6 +38,9 @@ class Settings(BaseSettings):
 
     chroma_persist_dir: Path = Path("./chroma_db")
     max_upload_mb: int = Field(default=20, gt=0)
+
+    top_k: int = Field(default=5, ge=1, le=20)
+    similarity_threshold: float | None = Field(default=None, ge=0, le=2)
     cors_origins: str = "http://localhost:3000"
     log_dir: Path = Path("./logs")
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
@@ -52,6 +55,14 @@ class Settings(BaseSettings):
     @property
     def max_upload_bytes(self) -> int:
         return self.max_upload_mb * 1_000_000
+
+    @property
+    def distance_threshold(self) -> float:
+        """Chunks further away than this are not used."""
+        if self.similarity_threshold is not None:
+            return self.similarity_threshold
+        # The demo only counts shared words, so its distances are larger.
+        return 0.9 if self.ai_provider == "demo" else 0.75
 
     @property
     def chat_model(self) -> str:

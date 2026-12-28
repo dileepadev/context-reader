@@ -20,6 +20,7 @@ from logging_config import (
     configure_logging,
     logger,
 )
+from retrieval import Retrieval, retrieve
 from store import Document, DocumentStore
 
 
@@ -123,6 +124,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def documents(store: Store) -> list[Document]:
         """What has been uploaded, the newest first."""
         return await store.documents()
+
+    @app.get("/retrieve")
+    async def search(query: str, ai: AI, store: Store) -> Retrieval:
+        """The chunks an answer to this question would be based on."""
+        result = await retrieve(
+            query, ai, store, top_k=settings.top_k, threshold=settings.distance_threshold
+        )
+        add_to_request_log(
+            tokens_used=result.tokens, guardrail_triggered=result.retrieval.guardrail_triggered
+        )
+        return result.retrieval
 
     return app
 

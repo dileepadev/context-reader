@@ -49,7 +49,7 @@ docs/             # Project-specific documentation
 ### ChromaDB
 
 - Use `PersistentClient(path="./chroma_db")` — not the in-memory client.
-- ChromaDB returns L2 distance (lower = more similar) by default.
+- ChromaDB returns the cosine distance here (lower = more similar). Its own default is L2, so the space is set when the collection is created.
 - For cosine similarity: `metadata={"hnsw:space": "cosine"}` on collection creation.
 
 ### Azure OpenAI

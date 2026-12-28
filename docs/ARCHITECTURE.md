@@ -69,7 +69,7 @@ Query Embedding (text-embedding-3-small)
 Similarity Search (ChromaDB, top 5 results)
     │
     ▼
-Guardrail Filter (discard chunks with L2 distance > 0.75)
+Guardrail Filter (discard chunks with cosine distance > 0.75)
     │
     ├── All chunks filtered → "I don't have enough information"
     │
