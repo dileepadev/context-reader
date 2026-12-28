@@ -28,6 +28,7 @@ Changes are organized into the following categories:
 - Next.js 16 web app with strict TypeScript, Tailwind CSS and security headers, a typed client that reads streamed answers, and a CI job for it (#13)
 - Chat interface: drop or pick files, watch the answer being written, stop it, open the passage behind each citation, and see tokens, cost and time; works on phones and follows the system's dark mode (#14)
 - Docker Compose runs the whole app with one command, as a non-root user, and keeps documents in a volume; `ENV_FILE=demo.env` starts it without an account (#16)
+- Sample documents, browser tests on a desktop and a phone screen with accessibility checks, and `docs/TESTING.md` with the results of a run with a real model (#17)
 
 <!-- e.g., -->
 <!-- Unreleased -->

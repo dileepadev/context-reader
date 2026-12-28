@@ -83,7 +83,7 @@ After:  `- [x] Retrieval guardrail filtering (distance threshold 0.75)`
 - [x] GitHub Actions CI for backend tests and frontend checks
 - [x] Backend unit tests for ingestion, retrieval, sanitizer, and cost tracking
 - [x] Frontend lint and type checks passing
-- [ ] End-to-end manual test using sample documents
+- [x] End-to-end manual test using sample documents
 - [ ] Documentation completion in `docs/ARCHITECTURE.md` and `docs/DEPLOYMENT.md`
 - [ ] README accuracy for quick start and API overview
 - [ ] Changelog update for v0.1.0
@@ -129,7 +129,7 @@ After:  `- [x] Retrieval guardrail filtering (distance threshold 0.75)`
 
 - [x] User can upload a PDF, DOCX, or TXT file
 - [x] User can ask a question and receive a streamed answer
-- [ ] Every answer includes inline source citations
+- [x] Every answer includes inline source citations (the app warns when a model leaves them out)
 - [x] Low-confidence retrievals are filtered
 - [x] Token usage and cost are displayed per response
 - [x] Prompt injection attempts are detected and blocked

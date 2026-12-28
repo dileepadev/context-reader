@@ -1,0 +1,14 @@
+Brightwater Tools: Release notes for the Tidewell pump controller
+
+Version 4.2
+The controller now restarts by itself after a power cut. The old password "admin" no longer
+works: every device has its own password on the label at the back.
+
+Version 4.1
+The noise at low speed is gone. The display can be switched to Portuguese.
+
+Known problems
+After the update to version 4.2 the display can stay dark for up to ninety seconds while the
+controller checks its memory, reads the calibration of every connected pump, compares it with the
+values from the last run, and writes a report to the service log, so please do not switch the
+power off during this time even if nothing seems to happen.
