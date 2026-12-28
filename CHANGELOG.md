@@ -25,6 +25,7 @@ Changes are organized into the following categories:
 - Questions are checked first: empty, too long (`MAX_INPUT_LENGTH`) and the common prompt injection attacks are refused, also when hidden with invisible or lookalike characters (#9)
 - Tokens and estimated cost of every request in `logs/cost.jsonl`, and retrieval signals in `logs/retrieval.jsonl`; the text of questions is only logged with `LOG_QUERY_TEXT` (#10)
 - `GET /chat` streams an answer as Server-Sent Events with its sources, checked `[Chunk N]` citations, tokens and cost; without a good source it says so instead of asking the model (#11)
+- Next.js 16 web app with strict TypeScript, Tailwind CSS and security headers, a typed client that reads streamed answers, and a CI job for it (#13)
 
 <!-- e.g., -->
 <!-- Unreleased -->

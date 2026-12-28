@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+/* One accent, used for what can be clicked and for citations. Follows the system's theme. */
+:root {
+  color-scheme: light dark;
+  --page: oklch(0.972 0.008 175);
+  --surface: oklch(1 0 0);
+  --sunken: oklch(0.945 0.012 175);
+  --ink: oklch(0.24 0.025 200);
+  --muted: oklch(0.47 0.025 200);
+  --line: oklch(0.88 0.015 180);
+  --field: oklch(0.6 0.025 190);
+  --accent: oklch(0.45 0.085 190);
+  --accent-ink: oklch(1 0 0);
+  --accent-soft: oklch(0.92 0.045 185);
+  --danger: oklch(0.5 0.18 27);
+  --danger-soft: oklch(0.95 0.03 27);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: oklch(0.19 0.015 200);
+    --surface: oklch(0.235 0.017 200);
+    --sunken: oklch(0.28 0.02 200);
+    --ink: oklch(0.94 0.01 180);
+    --muted: oklch(0.74 0.02 190);
+    --line: oklch(0.34 0.02 200);
+    --field: oklch(0.58 0.025 190);
+    --accent: oklch(0.8 0.1 185);
+    --accent-ink: oklch(0.2 0.03 195);
+    --accent-soft: oklch(0.35 0.055 190);
+    --danger: oklch(0.78 0.13 27);
+    --danger-soft: oklch(0.31 0.06 27);
+  }
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-field: var(--field);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+}
+
+@layer base {
+  body {
+    @apply bg-page text-ink antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+}

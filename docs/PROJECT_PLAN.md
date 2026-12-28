@@ -67,22 +67,22 @@ After:  `- [x] Retrieval guardrail filtering (distance threshold 0.75)`
 
 ### Phase 3 - Frontend Experience
 
-- [ ] Next.js 16 App Router setup with TypeScript strict mode
+- [x] Next.js 16 App Router setup with TypeScript strict mode
 - [ ] `ChatWindow` with message history and streaming state
 - [ ] `FileUpload` with drag-and-drop and file validation
-- [ ] SSE reader (`fetch` + `ReadableStream` + `getReader()`)
+- [x] SSE reader (`fetch` + `ReadableStream` + `getReader()`)
 - [ ] `SourceCitation` component for chunk references
 - [ ] `TokenUsage` component for token and cost visibility
 - [ ] Responsive layout with Tailwind CSS
-- [ ] API client implementation in `frontend/lib/api.ts`
+- [x] API client implementation in `frontend/lib/api.ts`
 - [ ] Clear loading, empty, and error states
 
 ### Phase 4 - Integration and Release Readiness
 
 - [ ] Docker Compose setup (frontend + backend + persistent volume)
-- [ ] GitHub Actions CI for backend tests and frontend checks
+- [x] GitHub Actions CI for backend tests and frontend checks
 - [x] Backend unit tests for ingestion, retrieval, sanitizer, and cost tracking
-- [ ] Frontend lint and type checks passing
+- [x] Frontend lint and type checks passing
 - [ ] End-to-end manual test using sample documents
 - [ ] Documentation completion in `docs/ARCHITECTURE.md` and `docs/DEPLOYMENT.md`
 - [ ] README accuracy for quick start and API overview
@@ -134,7 +134,7 @@ After:  `- [x] Retrieval guardrail filtering (distance threshold 0.75)`
 - [ ] Token usage and cost are displayed per response
 - [x] Prompt injection attempts are detected and blocked
 - [x] Backend tests pass (`python -m pytest tests/ -v`)
-- [ ] Frontend checks pass (`npm run lint && npx tsc --noEmit`)
+- [x] Frontend checks pass (`npm run lint && npx tsc --noEmit`)
 - [ ] Application runs via `docker-compose up --build`
 - [x] Structured logs include request metadata, latency, and tokens
 

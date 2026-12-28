@@ -17,3 +17,13 @@ updates:
     groups:
       backend:
         update-types: [minor, patch]
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      frontend:
+        update-types: [minor, patch]

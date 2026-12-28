@@ -349,6 +349,9 @@ dist
 .pnpm-store
 
 # ===== Project-Specific =====
+# The Python template above ignores every lib/ folder
+!frontend/lib/
+
 # ChromaDB
 chroma_db/
 
