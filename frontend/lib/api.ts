@@ -19,6 +19,13 @@ export function isAbort(error: unknown): boolean {
   return error instanceof DOMException && error.name === "AbortError";
 }
 
+// Asking the same again would be refused again.
+const FINAL = ["prompt_injection", "question_too_long", "empty_question", "content_filtered"];
+
+export function canRetry(error: unknown): boolean {
+  return !(error instanceof ApiError && FINAL.includes(error.code));
+}
+
 /** Any error as text for the user. */
 export function describe(error: unknown): string {
   return error instanceof ApiError ? error.message : "Something went wrong. Try again.";

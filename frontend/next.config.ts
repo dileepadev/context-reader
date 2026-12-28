@@ -21,7 +21,6 @@ const policy = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
-  output: "standalone",
   poweredByHeader: false,
   turbopack: { rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } } },
   headers: async () => [
