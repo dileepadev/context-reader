@@ -223,7 +223,7 @@ The response streams as Server-Sent Events with token-by-token output and source
 | `AZURE_OPENAI_EMBEDDING_DEPLOYMENT` | Yes | text-embedding-3-small deployment name |
 | `AZURE_OPENAI_API_VERSION` | Yes | API version (e.g., `2024-02-01`) |
 | `CHROMA_PERSIST_DIR` | No | ChromaDB storage path (default: `./chroma_db`) |
-| `SIMILARITY_THRESHOLD` | No | L2 distance cutoff (default: `0.75`) |
+| `SIMILARITY_THRESHOLD` | No | Largest cosine distance a chunk may have (default: `0.75`) |
 | `MAX_INPUT_LENGTH` | No | Max query character length (default: `1000`) |
 | `ACTIVE_PROMPT_VERSION` | No | System prompt version (default: `v1`) |
 | `LOG_LEVEL` | No | Logging level (default: `INFO`) |

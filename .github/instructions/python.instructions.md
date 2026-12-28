@@ -23,8 +23,7 @@ applyTo: "backend/**/*.py"
 ## ChromaDB
 
 - Use `PersistentClient(path="./chroma_db")` — not the in-memory client.
-- ChromaDB returns L2 distance by default (lower = more similar).
-- For cosine similarity: `metadata={"hnsw:space": "cosine"}` on collection creation.
+- Use cosine distance (lower = more similar): `configuration={"hnsw": {"space": "cosine"}}` on collection creation. ChromaDB's own default is L2.
 
 ## Logging
 
