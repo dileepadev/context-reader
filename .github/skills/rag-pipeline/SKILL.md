@@ -32,16 +32,10 @@ Details: [Ingestion patterns](./references/ingestion-patterns.md).
 ## Retrieval Procedure
 
 1. **Embed query** — Same model as ingestion.
-2. **Similarity search** — `collection.query(query_embeddings=[vec], n_results=5)`.
-3. **Guardrail check** — ChromaDB returns L2 distance (lower = more similar):
+2. **Similarity search** — `store.search(vector, top_k)`, 5 chunks by default.
+3. **Guardrail check** — Cosine distance, lower = more similar. Every chunk above `SIMILARITY_THRESHOLD` (0.75) is dropped. When none is left, `guardrail_triggered` is true.
 
-   ```python
-   SIMILARITY_THRESHOLD = float(os.getenv("SIMILARITY_THRESHOLD", "0.75"))
-   if min(scores) > SIMILARITY_THRESHOLD:
-       return {"answer": "I don't have enough context...", "guardrail_triggered": True}
-   ```
-
-4. **Alternative**: Use cosine space — `metadata={"hnsw:space": "cosine"}` on collection creation.
+Details: [Retrieval patterns](./references/retrieval-patterns.md).
 
 ## Streaming Generation Procedure
 

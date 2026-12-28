@@ -35,6 +35,18 @@ class Document:
     uploaded_at: str
 
 
+@dataclass(frozen=True)
+class Match:
+    """A chunk found by a search."""
+
+    document_id: str
+    filename: str
+    page: int | None
+    chunk_index: int
+    text: str
+    distance: float
+
+
 def collection_name(embedding_model: str) -> str:
     """Vectors of different models can't be compared, so each model has its own collection."""
     return "documents-" + re.sub(r"[^a-zA-Z0-9]+", "-", embedding_model).strip("-")[:200]
@@ -88,6 +100,23 @@ class DocumentStore:
         )
         return found[0] if found else None
 
+    async def search(self, vector: list[float], limit: int) -> list[Match]:
+        """The chunks closest to the vector, by cosine distance."""
+        result = await _run(
+            lambda: self._collection.query(
+                query_embeddings=[vector],  # type: ignore[arg-type]
+                n_results=limit,
+                include=["documents", "metadatas", "distances"],
+            )
+        )
+        texts, metadatas, distances = result["documents"], result["metadatas"], result["distances"]
+        if not texts or not metadatas or not distances:
+            return []
+        return [
+            _match(text, metadata, distance)
+            for text, metadata, distance in zip(texts[0], metadatas[0], distances[0], strict=True)
+        ]
+
     async def _first_chunks(self, where: dict[str, Any]) -> list[Document]:
         result = await _run(lambda: self._collection.get(where=where, include=["metadatas"]))
         return [_document(metadata) for metadata in result["metadatas"] or []]
@@ -124,4 +153,15 @@ def _document(metadata: Mapping[str, Any]) -> Document:
         pages=metadata.get("pages"),
         chunks=metadata["chunks"],
         uploaded_at=metadata["uploaded_at"],
+    )
+
+
+def _match(text: str, metadata: Mapping[str, Any], distance: float) -> Match:
+    return Match(
+        document_id=metadata["document_id"],
+        filename=metadata["filename"],
+        page=metadata.get("page_number"),
+        chunk_index=metadata["chunk_index"],
+        text=text,
+        distance=max(0.0, round(distance, 4)),  # rounding errors can make it negative
     )

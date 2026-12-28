@@ -70,7 +70,7 @@ flowchart LR
 ```text
 Upload → Parse (PyMuPDF / python-docx) → Chunk (1000 chars, 200 overlap)
 → Embed (text-embedding-3-small) → Store (ChromaDB)
-→ Query → Retrieve top 5 → Guardrail (L2 ≤ 0.75) → Stream GPT-4o → Citations
+→ Query → Retrieve top 5 → Guardrail (cosine distance ≤ 0.75) → Stream GPT-4o → Citations
 ```
 
 ## Tech Stack

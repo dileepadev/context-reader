@@ -50,12 +50,12 @@ After:  `- [x] Retrieval guardrail filtering (distance threshold 0.75)`
 - [x] Recursive character text splitting (chunk size 1000, overlap 200)
 - [x] Batch embedding with Azure OpenAI `text-embedding-3-small`
 - [x] ChromaDB `PersistentClient` storage with cosine configuration
-- [ ] Retrieval endpoint returning top-5 chunks with distance values
+- [x] Retrieval endpoint returning top-5 chunks with distance values
 - [ ] Structured JSON logging (request ID, latency, tokens)
 
 ### Phase 2 - Retrieval and Generation
 
-- [ ] Retrieval guardrail filtering (distance threshold 0.75)
+- [x] Retrieval guardrail filtering (distance threshold 0.75)
 - [ ] Versioned system prompts (`prompts/v1_system.txt`, `prompts/v2_system.txt`)
 - [ ] Prompt assembly using retrieved context + user query
 - [ ] SSE streaming endpoint (`/chat`) using singleton `AsyncAzureOpenAI`
@@ -130,7 +130,7 @@ After:  `- [x] Retrieval guardrail filtering (distance threshold 0.75)`
 - [ ] User can upload a PDF, DOCX, or TXT file
 - [ ] User can ask a question and receive a streamed answer
 - [ ] Every answer includes inline source citations
-- [ ] Low-confidence retrievals are filtered
+- [x] Low-confidence retrievals are filtered
 - [ ] Token usage and cost are displayed per response
 - [ ] Prompt injection attempts are detected and blocked
 - [ ] Backend tests pass (`python -m pytest tests/ -v`)
