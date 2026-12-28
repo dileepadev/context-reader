@@ -42,9 +42,9 @@ After:  `- [x] Retrieval guardrail filtering (distance threshold 0.75)`
 
 ### Phase 1 - Backend Foundation
 
-- [ ] FastAPI project scaffolding with async endpoints
-- [ ] Environment configuration using `pydantic-settings` and `.env`
-- [ ] `/health` endpoint
+- [x] FastAPI project scaffolding with async endpoints
+- [x] Environment configuration using `pydantic-settings` and `.env`
+- [x] `/health` endpoint
 - [ ] Document upload endpoint (`/upload`) for PDF, DOCX, and TXT
 - [ ] Document parsing with PyMuPDF and python-docx
 - [ ] Recursive character text splitting (chunk size 1000, overlap 200)
