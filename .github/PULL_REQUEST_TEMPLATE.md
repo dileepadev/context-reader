@@ -2,8 +2,8 @@
 
 <!--
 about: Template for Pull Requests
-title: "<type>(<branch>): <message> [#issue_number]"
-# Example: "fix(dev): Link cards to a new username [#6]"
+title: "<type>(<scope>): <message> (<issue references>)"
+# Example: "feat(retrieval): Drop chunks below the threshold (fixes #7)"
 -->
 
 ## 📜 Description
@@ -14,15 +14,20 @@ title: "<type>(<branch>): <message> [#issue_number]"
 
 <!-- [REQUIRED] Check the type of change your PR introduces -->
 
-- [ ] 🐞 Bug Fix
-- [ ] 🌱 New Feature / Enhancement
-- [ ] 📝 Documentation Update
-- [ ] 📢 User Feedback / Suggestion
+- [ ] 🌱 New Feature / Enhancement (`feat`)
+- [ ] 🐞 Bug Fix (`fix`)
+- [ ] 📝 Documentation Update (`docs`)
+- [ ] ♻️ Refactor / Style / Performance (`refactor`, `style`, `perf`)
+- [ ] 🧪 Tests (`test`)
+- [ ] ⚙️ CI / Infrastructure (`ci`)
+- [ ] 🧹 Chore / Dependencies / Release (`chore`)
 - [ ] 💡 Other (please explain in Description)
 
 ## ❗ Related Issues
 
-<!-- [REQUIRED] List related issue(s) or PR(s), e.g., "Closes #123" or "Related to #456". -->
+<!-- [REQUIRED] List related issue(s) or PR(s), e.g., "Closes #7" or "Related to #11". One issue per PR where possible. -->
+
+Closes #
 
 ## 📸 Screenshots
 
@@ -33,15 +38,18 @@ title: "<type>(<branch>): <message> [#issue_number]"
 <!-- [REQUIRED] Tick all that apply -->
 
 <!-- Use "x" to check. -->
-<!-- example: - [x] I've followed the [CONTRIBUTING.md](CONTRIBUTING.md). -->
 
-- [ ] I've followed the [CONTRIBUTING.md](CONTRIBUTING.md).
-- [ ] I've followed the [Commit Message Guidelines](COMMIT_MESSAGE_GUIDELINES.md).
-- [ ] I've followed the [Branch Naming Guidelines](BRANCH_NAMING_GUIDELINES.md).
-- [ ] I agree to follow the [Pull Request Guidelines](PULL_REQUEST_GUIDELINES.md).
-- [ ] I agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
-- [ ] Documentation has been updated where necessary.
-- [ ] I've tested the changes where applicable.
+- [ ] I've followed the [CONTRIBUTING.md](https://github.com/dileepadev/context-reader/blob/main/CONTRIBUTING.md).
+- [ ] I've followed the [Commit Message Guidelines](https://github.com/dileepadev/context-reader/blob/main/COMMIT_MESSAGE_GUIDELINES.md).
+- [ ] I've followed the [Branch Naming Guidelines](https://github.com/dileepadev/context-reader/blob/main/BRANCH_NAMING_GUIDELINES.md).
+- [ ] I agree to follow the [Pull Request Guidelines](https://github.com/dileepadev/context-reader/blob/main/PULL_REQUEST_GUIDELINES.md).
+- [ ] I agree to follow the [Code of Conduct](https://github.com/dileepadev/context-reader/blob/main/CODE_OF_CONDUCT.md).
+- [ ] Lint, type checks and tests pass locally, and new behavior has a test.
+- [ ] No secrets, model names or prices are hardcoded outside the settings, `.env` and the price table.
+- [ ] No personal data in code, sample documents or logs.
+- [ ] Finished items are ticked in [docs/PROJECT_PLAN.md](https://github.com/dileepadev/context-reader/blob/main/docs/PROJECT_PLAN.md).
+- [ ] Documentation and [CHANGELOG.md](https://github.com/dileepadev/context-reader/blob/main/CHANGELOG.md) have been updated where necessary.
+- [ ] If a coding agent helped, I can explain every line.
 
 <!-- example:
 - [ ] I've tested the changes where applicable:

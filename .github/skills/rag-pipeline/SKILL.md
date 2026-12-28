@@ -15,7 +15,7 @@ argument-hint: "Describe the pipeline change (e.g., 'add metadata filtering to r
 
 ## Pipeline Overview
 
-```
+```text
 INGESTION: Upload → Parse → Chunk → Embed → Store in ChromaDB
 QUERY:     Question → Embed → Search ChromaDB → Guardrail → Build Prompt → Stream GPT-4o → Citations
 ```
@@ -24,6 +24,7 @@ QUERY:     Question → Embed → Search ChromaDB → Guardrail → Build Prompt
 
 1. **Parse file** — PyMuPDF for PDF, python-docx for DOCX, plain read for TXT.
 2. **Chunk text** — Use `RecursiveCharacterTextSplitter`:
+
    ```python
    from langchain_text_splitters import RecursiveCharacterTextSplitter
    splitter = RecursiveCharacterTextSplitter(
@@ -31,6 +32,7 @@ QUERY:     Question → Embed → Search ChromaDB → Guardrail → Build Prompt
        separators=["\n\n", "\n", ". ", " ", ""]
    )
    ```
+
 3. **Embed chunks** — Batch call to Azure OpenAI `text-embedding-3-small`. Never call per-chunk.
 4. **Store** — ChromaDB `PersistentClient(path="./chroma_db")`, one collection per document. Include metadata: `filename`, `chunk_index`, `page_number`.
 
@@ -39,11 +41,13 @@ QUERY:     Question → Embed → Search ChromaDB → Guardrail → Build Prompt
 1. **Embed query** — Same model as ingestion.
 2. **Similarity search** — `collection.query(query_embeddings=[vec], n_results=5)`.
 3. **Guardrail check** — ChromaDB returns L2 distance (lower = more similar):
+
    ```python
    SIMILARITY_THRESHOLD = float(os.getenv("SIMILARITY_THRESHOLD", "0.75"))
    if min(scores) > SIMILARITY_THRESHOLD:
        return {"answer": "I don't have enough context...", "guardrail_triggered": True}
    ```
+
 4. **Alternative**: Use cosine space — `metadata={"hnsw:space": "cosine"}` on collection creation.
 
 ## Streaming Generation Procedure

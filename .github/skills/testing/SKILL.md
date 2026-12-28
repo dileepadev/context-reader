@@ -15,7 +15,7 @@ argument-hint: "Describe what to test (e.g., 'add tests for guardrail threshold 
 
 ## Backend Tests (pytest)
 
-### Run
+### Run the Backend Tests
 
 ```bash
 cd backend && python -m pytest tests/ -v
@@ -76,7 +76,7 @@ async def test_embedding_batch_call(mock_embed):
 
 ## Frontend Checks
 
-### Run
+### Run the Frontend Checks
 
 ```bash
 cd frontend && npm run lint && npx tsc --noEmit

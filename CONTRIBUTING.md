@@ -4,44 +4,47 @@ Thank you for your interest in contributing to [context-reader](https://github.c
 
 ## Getting Started
 
-1. **Fork the repository**  
+1. **Find or open an issue**  
+   Every task starts from a GitHub issue. Check the [plan for v0.1.0 (#1)](https://github.com/dileepadev/context-reader/issues/1) for open tasks, or open a new issue using one of the [issue templates](.github/ISSUE_TEMPLATE).
+
+2. **Fork the repository**  
    Fork this repository to your GitHub account. This creates a copy of the repository in your account, allowing you to make changes without affecting the original repository.  
    To fork the repository, click the **Fork** button in the top right corner of this page or click [here to fork the repository](https://github.com/dileepadev/context-reader/fork).
 
-2. **Clone your fork**  
+3. **Clone your fork**  
    Clone your forked repository to your local machine using the following command:
 
    ```bash
    git clone https://github.com/<your-username>/context-reader.git
    ```
 
-3. **Create a new branch**  
+4. **Create a new branch**  
    Create a new branch for your changes. Follow the [branch naming guidelines](BRANCH_NAMING_GUIDELINES.md).
 
    ```bash
-   git checkout -b your-branch-name
+   git checkout -b feat/7-retrieval
    ```
 
-4. **Make changes and commit**  
+5. **Make changes, test and commit**  
    Make your changes and commit them with a descriptive commit message. Follow the [commit message guidelines](COMMIT_MESSAGE_GUIDELINES.md).
 
    ```bash
-   git commit -m "feat: Add a new feature"
+   git commit -m "feat(retrieval): Drop weak chunks (refs #7)"
    ```
 
-5. **Push your changes**  
+6. **Push your changes**  
    Push your changes to your forked repository.
 
    ```bash
-   git push origin your-branch-name
+   git push origin feat/7-retrieval
    ```
 
-6. **Submit a pull request**  
+7. **Submit a pull request**  
    To submit a pull request:
    - Go to your forked repository.
-   - Click the **Compare & pull request** button next to your `your-branch-name`.
+   - Click the **Compare & pull request** button next to your branch.
    - Add a title and description for your pull request. Follow the [pull request guidelines](PULL_REQUEST_GUIDELINES.md).
-   - Click **Create pull request** and remember to add the relevant labels using the [pull request template](.github/PULL_REQUEST_TEMPLATE.md).
+   - Fill in the [pull request template](.github/PULL_REQUEST_TEMPLATE.md), then click **Create pull request**.
 
 ## Guidelines
 

@@ -17,7 +17,7 @@ Changes are organized into the following categories:
 
 ### Added - v0.1.0
 
-- To be determined based on initial development and feedback.
+- Issue templates for plans and tasks, one naming convention for branches, commits and pull requests, and markdownlint in CI (#3)
 
 <!-- e.g., -->
 <!-- Unreleased -->

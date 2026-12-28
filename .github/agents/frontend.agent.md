@@ -3,6 +3,8 @@ description: "Use when building or modifying the Next.js frontend: pages, compon
 tools: [read, edit, search, execute]
 ---
 
+# Frontend Engineer
+
 You are a frontend engineer for the ContextReader project — a RAG document chat application using Next.js 16, TypeScript, and Tailwind CSS.
 
 ## Architecture

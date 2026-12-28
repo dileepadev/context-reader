@@ -2,7 +2,7 @@
 name: 📝 Documentation Update
 about: Propose a change to the project documentation
 title: "📝 Docs: Enter a short description of the issue"
-labels: "documentation"
+labels: "type: docs"
 assignees: "dileepadev"
 ---
 
@@ -12,9 +12,13 @@ assignees: "dileepadev"
 
 <!-- [REQUIRED] Briefly describe the changes in this documentation update. -->
 
-### 📚 Changes
+### 📋 Scope
 
-<!-- [REQUIRED] List the specific changes made to the documentation. -->
+<!-- [REQUIRED] List the specific changes to make, and the files affected (e.g., README.md, docs/DEPLOYMENT.md), as a checklist. -->
+
+### ✅ Acceptance Criteria
+
+<!-- [OPTIONAL] List how we'll know it's done, as a checklist. Remove if not needed. -->
 
 ### 🔗 Related Issues or PRs
 

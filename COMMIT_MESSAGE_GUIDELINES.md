@@ -16,6 +16,7 @@ Table of Contents:
     - [Best Practices](#best-practices)
     - [Examples for Issue and PR References](#examples-for-issue-and-pr-references)
     - [Summary Table for Issue and PR Linking (with Scope)](#summary-table-for-issue-and-pr-linking-with-scope)
+  - [Squash Merges](#squash-merges)
   - [✅ Summary Examples with All Fields](#-summary-examples-with-all-fields)
 
 ## Commit Message Format
@@ -41,20 +42,27 @@ The `<type>` field indicates the nature of the changes made in the commit. Use o
 | refactor | Code refactoring without changing external behavior.          |
 | perf     | Performance improvements.                                     |
 | test     | Adding or modifying tests.                                    |
-| chore    | Routine tasks, maintenance, or tooling changes.               |
+| ci       | GitHub Actions workflows.                                     |
+| chore    | Routine tasks, maintenance, dependencies or release commits.  |
 
 ### `<scope>`
 
-The `<scope>` is optional, but recommended. It helps clarify which part of the project the commit affects. For example:
+The `<scope>` is optional, but recommended. It names the part of ContextReader the commit affects:
 
-| Scope         | Description                                           |
-|---------------|-------------------------------------------------------|
-| repo          | Project-wide configuration or setup                   |
-| config        | Build scripts, environment, or settings               |
-| auth          | Authentication logic or features                      |
-| api           | API endpoints or integrations                         |
-| ui            | User interface components or styling                  |
-| db            | Database models or queries                            |
+| Scope     | Description                                                        |
+|-----------|--------------------------------------------------------------------|
+| repo      | Project-wide configuration, templates and guidelines               |
+| config    | Settings and environment variables                                 |
+| deps      | Dependency updates (`backend/requirements*`, `frontend/package*`)  |
+| ingest    | Parsing, chunking, embedding and storing documents                 |
+| retrieval | Similarity search and the confidence guardrail                     |
+| chat      | Prompts, streaming, citations, token and cost tracking             |
+| security  | Input checks, prompt injection, security scans                     |
+| api       | FastAPI app, routes, logging, health checks, model client          |
+| web       | Next.js web app                                                    |
+| infra     | Docker, Docker Compose, GitHub Actions                             |
+| docs      | Documentation that covers more than one part                       |
+| release   | Version bumps and release commits                                  |
 
 ### `<short message>`
 
@@ -66,7 +74,7 @@ Writing Tips:
 - Capitalize the first letter
 - Don’t end with a period
 - Keep under 50 characters if possible
-- Be specific (e.g., “Add agent tools” > “Update code”)
+- Be specific (e.g., “Add the distance guardrail” > “Update retrieval”)
 - Avoid "I", "this commit", or "fix" as vague verbs
 
 ### `<optional issue references>`
@@ -97,48 +105,49 @@ Use GitHub keywords to link commits to issues, and standard notation for PRs.
 **Straightforward PR reference:**
 
 ```md
-chore(repo): Migrate v1.1.0 codebase to new repository (#5)
+chore(deps): Bump fastapi to 0.169 (#31)
 ```
 
 **Issue + PR:**
 
 ```md
-fix(auth): Prevent session expiration bug (fixes #42) (#102)
+feat(retrieval): Drop chunks below the threshold (fixes #7) (#25)
 ```
 
 **Multiple Issues + PR:**
 
 ```md
-chore(repo): Migrate v1.1.0 codebase to new repository (refs #1, #2) (#5)
+docs(docs): Describe the streaming contract (refs #11, #13) (#33)
 ```
 
 ### Summary Table for Issue and PR Linking (with Scope)
 
-| Purpose                | Example Commit Message                                              | Result                             |
-| ---------------------- | ------------------------------------------------------------------- | ---------------------------------- |
-| Close single issue     | `fix(ui): Resolve button alignment issue (fixes #12) (#100)`        | Closes #12, links PR #100          |
-| Reference single issue | `docs(config): Clarify setup instructions (refs #34) (#105)`        | Links issue #34, PR #105           |
-| Reference PR Only      | `chore(deps): Bump version (#45)`                                   | Links PR #45                       |
-| Close multiple issues  | `feat(api): Add registration (fixes #56, #57) (#200)`               | Closes #56, #57, links PR #200     |
-| Mixed References       | `fix(api): Handle edge case (fixes #12, refs #23) (#150)`           | Closes #12, refs #23, links PR #150|
-| Multiple PRs (rare)    | `chore(repo): Sync repos (#5, #6)`                                  | Links PR #5 and #6                 |
+| Purpose                | Example Commit Message                                              | Result                              |
+| ---------------------- | ------------------------------------------------------------------- | ----------------------------------- |
+| Close single issue     | `feat(retrieval): Drop weak chunks (fixes #7) (#25)`                | Closes #7, links PR #25             |
+| Reference single issue | `docs(docs): Clarify setup instructions (refs #18) (#33)`           | Links issue #18, PR #33             |
+| Reference PR Only      | `chore(deps): Bump fastapi to 0.169 (#31)`                          | Links PR #31                        |
+| Close multiple issues  | `fix(ingest): Read odd encodings (fixes #40, #41) (#42)`            | Closes #40, #41, links PR #42       |
+| Mixed References       | `fix(api): Handle edge case (fixes #43, refs #11) (#44)`            | Closes #43, refs #11, links PR #44  |
+| Multiple PRs (rare)    | `chore(repo): Sync templates (#45, #46)`                            | Links PR #45 and #46                |
+
+## Squash Merges
+
+Pull requests are squash-merged into `main`. GitHub uses the PR title as the commit header and appends `(#<PR number>)` automatically, so write the PR title as `<type>(<scope>): <short message> (<issue references>)` and the final commit matches this guide. See [PULL_REQUEST_GUIDELINES.md](PULL_REQUEST_GUIDELINES.md).
 
 ## ✅ Summary Examples with All Fields
 
 ```md
-feat(api): Add login endpoint (fixes #12) (#101)
+feat(retrieval): Drop chunks below the threshold (fixes #7) (#25)
 
-This adds a new login endpoint to the API that allows users to authenticate using their email and password.
+- Keep only chunks within SIMILARITY_THRESHOLD of the question
+- Say so when nothing is left, so the chat can answer without a model call
 ```
 
 ```md
-fix(auth): Prevent session expiration bug (fixes #42) (#102)
+fix(ingest): Read tables in DOCX files (refs #6) (#24)
 ```
 
 ```md
-chore(repo): Migrate v1.1.0 codebase to new repository (refs #1, #2) (#5)
-```
-
-```md
-chore(deps): Bump version (#45)
+chore(deps): Bump fastapi to 0.169 (#31)
 ```

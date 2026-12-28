@@ -17,10 +17,9 @@ assignees: "dileepadev"
 <!-- [REQUIRED] List the steps to reproduce the bug. -->
 
 <!-- example:
-1. Go to '...'
-2. Click on '...'
-3. Scroll down to '...'
-4. See error
+1. Upload '...'
+2. Ask '...'
+3. See error
 -->
 
 ### ✅ Expected Behavior
@@ -29,7 +28,7 @@ assignees: "dileepadev"
 
 ### ❌ Actual Behavior
 
-<!-- [REQUIRED] Describe what actually happened. -->
+<!-- [REQUIRED] Describe what actually happened. Paste error messages and logs in a code block, with API keys and personal data removed. -->
 
 ### 📸 Screenshots
 
@@ -40,11 +39,12 @@ assignees: "dileepadev"
 <!-- [REQUIRED] Provide details about your environment. -->
 
 <!-- example:
+- 🧩 Component: [ingestion / retrieval / chat / API / web app / Docker]
+- 📦 Version: [e.g. v0.1.0 or commit SHA]
+- 🤖 Provider: [azure / openai / demo, and the model]
+- 🔎 Request ID: [shown with the error, and in backend/logs/app.jsonl]
 - 🖥️ OS: [e.g. Windows, macOS, Linux]
 - 🌐 Browser: [e.g. Chrome, Firefox, Safari]
-- 📱 Device: [e.g., iPhone6, Laptop]
-- 📦 Version: [e.g. 22]
-- 🌈 Theme: [e.g. Dark mode, Light mode]
 -->
 
 ### 🔗 Related Issues or PRs
