@@ -7,3 +7,13 @@ updates:
     commit-message:
       prefix: ci
       include: scope
+  - package-ecosystem: pip
+    directory: /backend
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      backend:
+        update-types: [minor, patch]

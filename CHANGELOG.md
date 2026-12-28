@@ -18,6 +18,7 @@ Changes are organized into the following categories:
 ### Added - v0.1.0
 
 - Issue templates for plans and tasks, one naming convention for branches, commits and pull requests, and markdownlint in CI (#3)
+- FastAPI backend with settings from `.env`, JSON logs with a request ID on every request, `GET /health` and `GET /health/live`, and CI for lint, types and tests (#4)
 
 <!-- e.g., -->
 <!-- Unreleased -->

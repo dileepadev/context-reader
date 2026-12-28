@@ -1,0 +1,11 @@
+# Direct runtime dependencies. After a change, regenerate requirements.txt:
+#   uv pip compile requirements.in -o requirements.txt --universal --python-version 3.11
+chromadb>=1.5.9,<2
+fastapi>=0.169,<1
+langchain-text-splitters>=1.2,<2
+openai>=3.76,<4
+pydantic-settings>=2.16,<3
+pymupdf>=2.3,<3
+python-docx>=1.2,<2
+python-multipart>=0.0.37
+uvicorn>=0.58,<1

@@ -23,3 +23,33 @@ jobs:
           persist-credentials: false
       - name: markdownlint
         run: npx --yes markdownlint-cli2@0.24.2 "**/*.md" "#**/node_modules" "#**/.venv"
+
+  backend:
+    name: Backend (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12"] # the oldest supported version and the one in the Docker image
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Ruff
+        run: |
+          ruff check --output-format=github .
+          ruff format --check .
+      - name: mypy (strict)
+        run: mypy
+      - name: pytest
+        run: python -m pytest tests/ -v
