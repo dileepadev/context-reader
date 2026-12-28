@@ -63,7 +63,7 @@ After:  `- [x] Retrieval guardrail filtering (distance threshold 0.75)`
 - [ ] Token usage and cost tracking per request
 - [ ] Prompt injection detection via sanitizer
 - [ ] Retrieval evaluation logging (precision signals)
-- [ ] Rate limit handling with retry-after logic for 429
+- [x] Rate limit handling with retry-after logic for 429
 
 ### Phase 3 - Frontend Experience
 
