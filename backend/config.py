@@ -39,6 +39,7 @@ class Settings(BaseSettings):
     chroma_persist_dir: Path = Path("./chroma_db")
     max_upload_mb: int = Field(default=20, gt=0)
 
+    max_input_length: int = Field(default=1000, gt=0)
     top_k: int = Field(default=5, ge=1, le=20)
     similarity_threshold: float | None = Field(default=None, ge=0, le=2)
     cors_origins: str = "http://localhost:3000"

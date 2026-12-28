@@ -22,6 +22,7 @@ Changes are organized into the following categories:
 - One shared model client for embeddings and streamed chat: Azure OpenAI by default, any OpenAI-compatible server, or an offline demo that needs no account; rate limits wait for `retry-after` (#5)
 - `POST /upload` for PDF, DOCX and TXT files, split into overlapping chunks that know their page, embedded together and stored in ChromaDB; `GET /documents` lists them (#6)
 - `GET /retrieve` finds the 5 closest chunks to a question and drops those too far away to support an answer (`SIMILARITY_THRESHOLD`) (#7)
+- Questions are checked first: empty, too long (`MAX_INPUT_LENGTH`) and the common prompt injection attacks are refused, also when hidden with invisible or lookalike characters (#9)
 
 <!-- e.g., -->
 <!-- Unreleased -->

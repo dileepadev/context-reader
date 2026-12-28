@@ -61,7 +61,7 @@ After:  `- [x] Retrieval guardrail filtering (distance threshold 0.75)`
 - [ ] SSE streaming endpoint (`/chat`) using singleton `AsyncAzureOpenAI`
 - [ ] Inline source citations in generated responses
 - [ ] Token usage and cost tracking per request
-- [ ] Prompt injection detection via sanitizer
+- [x] Prompt injection detection via sanitizer
 - [ ] Retrieval evaluation logging (precision signals)
 - [x] Rate limit handling with retry-after logic for 429
 
