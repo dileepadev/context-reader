@@ -2,7 +2,7 @@
 name: 🌱 Feature Request
 about: Suggest a feature for this project
 title: "🌱 Feature: Enter a short description of the issue"
-labels: "enhancement, feature request"
+labels: "type: feature, enhancement"
 assignees: "dileepadev"
 ---
 
@@ -12,13 +12,30 @@ assignees: "dileepadev"
 
 <!-- [REQUIRED] Briefly describe the feature and the problem or opportunity it addresses. -->
 
-### 🎯 Objectives
+### 🧩 Component
 
-<!-- [REQUIRED] List the specific objectives or goals of the feature. -->
+<!-- [REQUIRED] Tick the parts of ContextReader this affects. -->
+
+- [ ] Ingestion
+- [ ] Retrieval / guardrail
+- [ ] Generation / citations
+- [ ] Security / sanitizer
+- [ ] Logging / cost tracking
+- [ ] API
+- [ ] Web UI
+- [ ] Infrastructure
+- [ ] Other
+
+### 📋 Scope
+
+<!-- [REQUIRED] List the work to do, as a checklist. -->
+
+### ✅ Acceptance Criteria
+
+<!-- [REQUIRED] List how we'll know it's done, as a checklist. -->
 
 <!-- example:
-- [ ] Improve user experience by adding a search function
-- [ ] Enhance performance by optimizing the code
+- [ ] Results are ordered by distance (test)
 -->
 
 ### 🔗 Related Issues or PRs

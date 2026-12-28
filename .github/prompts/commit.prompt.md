@@ -5,6 +5,8 @@ tools: ["execute", "read", "search"]
 description: "Generate a commit message based on staged changes."
 ---
 
+# Commit Message
+
 Your goal is to generate the most appropriate and effective commit message based on the staged changes in the repository. Follow the commit message format and guidelines strictly to ensure clarity and consistency in the project's commit history.
 
 ## Commit Message Format
@@ -23,11 +25,12 @@ Follow this format strictly:
 - `refactor`: Refactoring code without changing external behavior.
 - `perf`: Performance improvements.
 - `test`: Adding or modifying tests.
+- `ci`: GitHub Actions workflows.
 - `chore`: Routine tasks, maintenance, or tooling changes.
 
 ### Scope (`<scope>`)
 
-- Optional but recommended (e.g., `repo`, `config`, `auth`, `api`, `ui`, `db`).
+- Optional but recommended (`repo`, `config`, `deps`, `ingest`, `retrieval`, `chat`, `security`, `api`, `web`, `infra`, `docs`, `release`).
 
 ### Short Message (`<short message>`)
 
@@ -38,7 +41,7 @@ Follow this format strictly:
 
 ### References
 
-- Issues: `(refs #1)` or `(fixes #1)`.
+- Issues: `(refs #7)` or `(fixes #7)`.
 - PRs: `(#123)` at the end of the header.
 
 ## Instructions
@@ -46,15 +49,17 @@ Follow this format strictly:
 - **Check the changes first**: Identify added, modified, or deleted files using `git diff --cached`.
 - **Provide the final output as a Zsh-ready command**: You MUST wrap the `git commit` command in a Zsh code block so it can be copied and pasted directly into the terminal.
 - **Example output format**:
+
   ```zsh
-  git commit -m "feat(ui): Add new navigation menu (refs #1)" -m "Detailed description of changes..."
+  git commit -m "feat(web): Add the source list (refs #14)" -m "Detailed description of changes..."
   ```
-- **Current references**: Always include `(refs #1)` in the commit message header unless the changes close the issue, in which case use `(fixes #1)`.
+
+- **Current references**: Take the issue number from the branch name (`feat/14-chat-ui` works on #14). Use `(refs #14)`, or `(fixes #14)` when the change completes the issue.
 
 ## Examples
 
-- `feat(ui): Add new navigation menu (refs #1)`
-- `fix(api): Resolve memory leak in user service (fixes #1)`
-- `chore(repo): Update dependencies (refs #1)`
+- `feat(retrieval): Drop chunks below the confidence threshold (fixes #7)`
+- `fix(ingest): Read tables in DOCX files (refs #6)`
+- `chore(deps): Update the backend dependencies (refs #4)`
 
 Ensure the commit message is professional, concise, and follows these guidelines exactly.

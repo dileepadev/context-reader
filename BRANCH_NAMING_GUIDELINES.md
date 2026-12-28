@@ -2,38 +2,47 @@
 
 When creating a new branch, please follow this naming convention to maintain consistency and clarity in communication regarding the nature of changes.
 
+## Format
+
+```md
+<type>/<issue-number>-<short-slug>
+```
+
+- `<type>`: one of the types below (the same types as the [Commit Message Guidelines](COMMIT_MESSAGE_GUIDELINES.md)).
+- `<issue-number>`: the GitHub issue the branch works on. Every task in ContextReader starts from an issue.
+- `<short-slug>`: two to four lowercase words separated by hyphens.
+
 ## Protected Branches
 
-These branches are protected and can only be updated by repository administrators. As a contributor, do **not** commit directly to these branches.
+These branches are only updated through pull requests. As a contributor, do **not** commit directly to these branches.
 
-| Branch Name | Description                                                                            |
-| ----------- | -------------------------------------------------------------------------------------- |
-| `main`      | The stable, production-ready version of the website.                                   |
-| `dev`       | The development branch containing features and bug fixes not yet ready for production. |
+| Branch Name | Description                                                                        |
+| ----------- | ---------------------------------------------------------------------------------- |
+| `main`      | The stable branch. CI must pass before merging. Releases are tagged from `main`.   |
 
 ## Contributing Branches
 
 These branches are open for contributions from all contributors. Follow these naming conventions when creating a new branch:
 
-| Branch Name  | Description                                                                                            |
-| ------------ | ------------------------------------------------------------------------------------------------------ |
-| `feat/x`     | A branch for adding new features or enhancing functionality. Replace `x` with a short description.     |
-| `fix/x`      | A branch for fixing bugs. Replace `x` with a description of the issue being addressed.                 |
-| `docs/x`     | A branch for documentation updates. Replace `x` with a description of the documentation being updated. |
-| `style/x`    | A branch for code style changes (formatting, spacing, etc.). Replace `x` with the style change.        |
-| `refactor/x` | A branch for code refactoring that doesn’t change functionality. Replace `x` with a description.       |
-| `perf/x`     | A branch for performance improvements. Replace `x` with the specific performance enhancement.          |
-| `test/x`     | A branch for adding or modifying tests. Replace `x` with the test being added or modified.             |
-| `chore/x`    | A branch for routine tasks or maintenance (e.g., upgrading dependencies). Replace `x` with the task.   |
+| Branch Name      | Description                                                                         |
+| ---------------- | ----------------------------------------------------------------------------------- |
+| `feat/<n>-x`     | New features (ingestion, retrieval, chat, API, web app).                            |
+| `fix/<n>-x`      | Bug fixes. Replace `x` with a description of the issue being addressed.             |
+| `docs/<n>-x`     | Documentation updates.                                                              |
+| `style/<n>-x`    | Code style changes (formatting, spacing, etc.).                                     |
+| `refactor/<n>-x` | Code refactoring that doesn’t change functionality.                                 |
+| `perf/<n>-x`     | Performance improvements.                                                           |
+| `test/<n>-x`     | Adding or modifying tests.                                                          |
+| `ci/<n>-x`       | GitHub Actions workflows.                                                           |
+| `chore/<n>-x`    | Routine tasks or maintenance (e.g., tooling, release preparation).                  |
+
+Branches created by Dependabot (`dependabot/...`) keep their generated names.
 
 ## Examples
 
 Here are a few examples of valid branch names:
 
-- `feat/user-auth` - Add user authentication feature.
-- `fix/login` - Bug fix for the login functionality.
-- `docs/readme` - Update to the README documentation.
-- `style/formatting` - Code style formatting changes.
-- `refactor/database` - Refactor the database connection handling.
-- `test/authentication` - Tests for the authentication service.
-- `chore/dependencies` - Update dependencies.
+- `chore/4-backend-scaffold` - Scaffold the backend and its checks.
+- `feat/7-retrieval` - Add retrieval with the confidence guardrail.
+- `test/17-end-to-end` - Test the whole app in a browser.
+- `docs/18-v0-1-0-docs` - Finish the documentation for v0.1.0.

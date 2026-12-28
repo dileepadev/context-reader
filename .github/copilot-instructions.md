@@ -1,3 +1,5 @@
+# Copilot Instructions
+
 ## Project
 
 **ContextReader** — a full-stack RAG (Retrieval-Augmented Generation) document chat application.
@@ -9,7 +11,7 @@
 
 ## Architecture
 
-```
+```text
 backend/          # Python — FastAPI, ingestion, retrieval, streaming, evaluation
   prompts/        # Versioned system prompt templates (v1_system.txt, v2_system.txt)
   tests/          # pytest unit tests

@@ -74,7 +74,7 @@ CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
 
 ### .dockerignore (backend)
 
-```
+```text
 .env
 __pycache__/
 .pytest_cache/
@@ -111,7 +111,7 @@ CMD ["npm", "start"]
 
 ### .dockerignore (frontend)
 
-```
+```text
 .env
 node_modules/
 .next/

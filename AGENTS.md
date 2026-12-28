@@ -91,3 +91,25 @@ After completing any task that corresponds to a checklist item in `docs/PROJECT_
 3. Include the checklist update in the same commit as the implementation.
 
 Do not mark an item `[x]` unless it is fully implemented, tested, and committed.
+
+## Workflow for Every Task
+
+1. Start from a GitHub issue with acceptance criteria. The plan is [#1](https://github.com/dileepadev/context-reader/issues/1).
+2. Work on a branch named `<type>/<issue>-<slug>`, for example `feat/7-retrieval`.
+3. Commit with `<type>(<scope>): <short message> (refs #<issue>)`.
+4. Open a pull request with a title in the same format, `Closes #<issue>` in the body and the template filled in.
+
+Verify and tick every item in the pull request checklist except the last. Tick an item only after checking it, and say why when it doesn't apply.
+The last item ("I can explain every line") is the maintainer's; never tick it.
+
+Never tag, publish or merge a release unless the maintainer asks for it.
+
+## Markdown
+
+Every Markdown file must pass markdownlint with the repository's `.markdownlint.jsonc`:
+
+```bash
+npx markdownlint-cli2 "**/*.md" "#**/node_modules" "#**/.venv"
+```
+
+Fix the content instead of turning rules off.

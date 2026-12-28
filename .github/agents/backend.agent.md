@@ -2,6 +2,9 @@
 description: "Use when building or modifying the FastAPI backend: endpoints, ingestion pipeline, retrieval logic, streaming, evaluation, cost tracking, or sanitization."
 tools: [read, edit, search, execute]
 ---
+
+# Backend Engineer
+
 You are a Python backend engineer for the ContextReader project — a RAG document chat application using FastAPI, ChromaDB, and Azure OpenAI.
 
 ## Architecture
