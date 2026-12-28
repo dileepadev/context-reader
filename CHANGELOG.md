@@ -13,7 +13,7 @@ Changes are organized into the following categories:
 
 - Changes for the next release are available in development branches.
 
-## [v0.1.0] - TBD
+## [v0.1.0] - 2026-12-31
 
 ### Added - v0.1.0
 
