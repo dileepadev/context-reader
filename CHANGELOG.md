@@ -27,6 +27,7 @@ Changes are organized into the following categories:
 - `GET /chat` streams an answer as Server-Sent Events with its sources, checked `[Chunk N]` citations, tokens and cost; without a good source it says so instead of asking the model (#11)
 - Next.js 16 web app with strict TypeScript, Tailwind CSS and security headers, a typed client that reads streamed answers, and a CI job for it (#13)
 - Chat interface: drop or pick files, watch the answer being written, stop it, open the passage behind each citation, and see tokens, cost and time; works on phones and follows the system's dark mode (#14)
+- Docker Compose runs the whole app with one command, as a non-root user, and keeps documents in a volume; `ENV_FILE=demo.env` starts it without an account (#16)
 
 <!-- e.g., -->
 <!-- Unreleased -->

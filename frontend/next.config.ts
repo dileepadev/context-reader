@@ -21,6 +21,8 @@ const policy = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  // For the Docker image: only the files the server needs. `next start` doesn't work with it.
+  output: process.env.BUILD_STANDALONE ? "standalone" : undefined,
   poweredByHeader: false,
   turbopack: { rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } } },
   headers: async () => [

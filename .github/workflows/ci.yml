@@ -81,3 +81,21 @@ jobs:
       - name: Unit tests
         run: npm test
       - run: npm run build
+
+  docker:
+    name: Docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ENV_FILE: demo.env # offline and free
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker compose build
+      - run: docker compose up --detach --wait
+      - name: Smoke test
+        run: ./scripts/smoke-test.sh
+      - name: Logs
+        if: failure()
+        run: docker compose logs
