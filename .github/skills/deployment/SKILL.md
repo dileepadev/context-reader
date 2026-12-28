@@ -19,7 +19,7 @@ The files themselves are the reference; don't copy them into documents.
 | --- | --- |
 | `docker-compose.yml` | Starts both services. Settings come from `backend/.env`, or from the file in `backend/` that `ENV_FILE` names |
 | `backend/Dockerfile` | Python 3.12, two stages, user `app` (10001), data in `/data` |
-| `frontend/Dockerfile` | Node 24, standalone Next.js build, user `node` |
+| `frontend/Dockerfile` | Node 26, standalone Next.js build, user `node` |
 | `backend/.dockerignore` | An allow-list: a new kind of file has to be added |
 | `backend/demo.env` | Starts the app offline, without an account |
 | `scripts/smoke-test.sh` | Checks a running stack from the outside |
