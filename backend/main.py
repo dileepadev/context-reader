@@ -11,7 +11,9 @@ from fastapi.responses import JSONResponse
 from ai_client import create_ai_client
 from ai_types import AIClient
 from config import VERSION, Settings, get_settings
+from cost_tracker import record_cost
 from errors import AppError, add_error_handlers
+from evaluation import log_retrieval
 from ingestion import ingest
 from limits import BodyLimitMiddleware, file_too_large
 from logging_config import (
@@ -122,8 +124,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if len(data) > settings.max_upload_bytes:
             raise file_too_large(settings.max_upload_mb)
         result = await ingest(file.filename, data, ai, store)
-        add_to_request_log(tokens_used=result.tokens)
-        if not result.created:
+        if result.embedding:
+            record_cost(result.embedding)
+        else:
             response.status_code = 200
         return result.document
 
@@ -138,9 +141,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         result = await retrieve(
             question, ai, store, top_k=settings.top_k, threshold=settings.distance_threshold
         )
-        add_to_request_log(
-            tokens_used=result.tokens, guardrail_triggered=result.retrieval.guardrail_triggered
-        )
+        record_cost(result.embedding)
+        log_retrieval(question, result.retrieval, include_text=settings.log_query_text)
+        add_to_request_log(guardrail_triggered=result.retrieval.guardrail_triggered)
         return result.retrieval
 
     return app

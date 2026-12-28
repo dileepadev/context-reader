@@ -51,7 +51,7 @@ After:  `- [x] Retrieval guardrail filtering (distance threshold 0.75)`
 - [x] Batch embedding with Azure OpenAI `text-embedding-3-small`
 - [x] ChromaDB `PersistentClient` storage with cosine configuration
 - [x] Retrieval endpoint returning top-5 chunks with distance values
-- [ ] Structured JSON logging (request ID, latency, tokens)
+- [x] Structured JSON logging (request ID, latency, tokens)
 
 ### Phase 2 - Retrieval and Generation
 
@@ -60,9 +60,9 @@ After:  `- [x] Retrieval guardrail filtering (distance threshold 0.75)`
 - [ ] Prompt assembly using retrieved context + user query
 - [ ] SSE streaming endpoint (`/chat`) using singleton `AsyncAzureOpenAI`
 - [ ] Inline source citations in generated responses
-- [ ] Token usage and cost tracking per request
+- [x] Token usage and cost tracking per request
 - [x] Prompt injection detection via sanitizer
-- [ ] Retrieval evaluation logging (precision signals)
+- [x] Retrieval evaluation logging (precision signals)
 - [x] Rate limit handling with retry-after logic for 429
 
 ### Phase 3 - Frontend Experience

@@ -17,6 +17,7 @@ from docx.table import Table
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 from ai_types import AIClient
+from cost_tracker import ModelCall
 from errors import AppError
 from store import Chunk, Document, DocumentStore
 
@@ -146,8 +147,7 @@ def parse(filename: str, data: bytes) -> list[Page]:
 @dataclass(frozen=True)
 class IngestResult:
     document: Document
-    created: bool  # False when the same file had been uploaded before
-    tokens: int
+    embedding: ModelCall | None  # None when the same file had been uploaded before
 
 
 async def ingest(
@@ -160,7 +160,7 @@ async def ingest(
     # Checked before the lookup: a PDF renamed to .exe is refused, known or not.
     pages = await asyncio.to_thread(parse, name, data)
     if existing := await store.get(document_id):
-        return IngestResult(existing, created=False, tokens=0)
+        return IngestResult(existing, None)
     chunks = await asyncio.to_thread(split_pages, pages)
     if not chunks:
         raise AppError(
@@ -177,4 +177,4 @@ async def ingest(
         uploaded_at=datetime.now(UTC).isoformat(timespec="seconds"),
     )
     await store.add(document, chunks, embeddings.vectors)
-    return IngestResult(document, created=True, tokens=embeddings.tokens)
+    return IngestResult(document, ModelCall(embeddings.model, embeddings.tokens))

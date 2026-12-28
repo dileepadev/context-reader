@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 
 from ai_types import AIClient
+from cost_tracker import ModelCall
 from store import DocumentStore, Match
 
 
@@ -25,7 +26,7 @@ class Retrieval:
 @dataclass(frozen=True)
 class RetrievalResult:
     retrieval: Retrieval
-    tokens: int
+    embedding: ModelCall
 
 
 def apply_guardrail(matches: list[Match], threshold: float) -> Retrieval:
@@ -46,4 +47,6 @@ async def retrieve(
 ) -> RetrievalResult:
     embeddings = await ai.embed([question])
     matches = await store.search(embeddings.vectors[0], top_k)
-    return RetrievalResult(apply_guardrail(matches, threshold), embeddings.tokens)
+    return RetrievalResult(
+        apply_guardrail(matches, threshold), ModelCall(embeddings.model, embeddings.tokens)
+    )

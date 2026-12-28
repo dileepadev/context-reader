@@ -45,6 +45,7 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:3000"
     log_dir: Path = Path("./logs")
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+    log_query_text: bool = False
     log_max_bytes: int = Field(default=5_000_000, gt=0)
 
     @field_validator("chroma_persist_dir", "log_dir")

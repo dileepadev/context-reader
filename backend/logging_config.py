@@ -1,4 +1,7 @@
-"""Structured logs: one JSON object per line, on stdout and in logs/app.jsonl."""
+"""Structured logs: one JSON object per line, on stdout and in logs/app.jsonl.
+
+Costs and retrieval results go to files of their own, so they are easy to analyse.
+"""
 
 import json
 import logging
@@ -15,6 +18,8 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 from config import Settings
 
 logger = logging.getLogger("context_reader")
+cost_logger = logging.getLogger("context_reader.cost")  # logs/cost.jsonl
+retrieval_logger = logging.getLogger("context_reader.retrieval")  # logs/retrieval.jsonl
 
 # What the current request's log line will say. Endpoints add to it with add_to_request_log().
 _request_log: ContextVar[dict[str, Any] | None] = ContextVar("request_log", default=None)
@@ -48,19 +53,22 @@ class JsonFormatter(logging.Formatter):
         return json.dumps(entry, ensure_ascii=False, default=str)
 
 
+def _file_handler(settings: Settings, filename: str) -> logging.Handler:
+    handler = RotatingFileHandler(
+        settings.log_dir / filename,
+        maxBytes=settings.log_max_bytes,
+        backupCount=3,
+        encoding="utf-8",
+    )
+    handler.setFormatter(JsonFormatter())
+    return handler
+
+
 def configure_logging(settings: Settings) -> None:
     settings.log_dir.mkdir(parents=True, exist_ok=True)
-    handlers: list[logging.Handler] = [
-        logging.StreamHandler(sys.stdout),
-        RotatingFileHandler(
-            settings.log_dir / "app.jsonl",
-            maxBytes=settings.log_max_bytes,
-            backupCount=3,
-            encoding="utf-8",
-        ),
-    ]
-    for handler in handlers:
-        handler.setFormatter(JsonFormatter())
+    console = logging.StreamHandler(sys.stdout)
+    console.setFormatter(JsonFormatter())
+    handlers = [console, _file_handler(settings, "app.jsonl")]
     for name in ("context_reader", "uvicorn", "uvicorn.error"):
         target = logging.getLogger(name)
         for old in target.handlers:
@@ -68,6 +76,12 @@ def configure_logging(settings: Settings) -> None:
         target.handlers = handlers if name != "uvicorn.error" else []
         target.propagate = name == "uvicorn.error"
         target.setLevel(settings.log_level)
+    for data, filename in ((cost_logger, "cost.jsonl"), (retrieval_logger, "retrieval.jsonl")):
+        for old in data.handlers:
+            old.close()
+        data.handlers = [_file_handler(settings, filename)]
+        data.propagate = False
+        data.setLevel(logging.INFO)  # it is data, so LOG_LEVEL doesn't turn it off
     # RequestLogMiddleware replaces the access log, which would write every question
     # to the console as part of the URL.
     access = logging.getLogger("uvicorn.access")
