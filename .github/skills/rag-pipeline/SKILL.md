@@ -23,18 +23,11 @@ QUERY:     Question → Embed → Search ChromaDB → Guardrail → Build Prompt
 ## Ingestion Procedure
 
 1. **Parse file** — PyMuPDF for PDF, python-docx for DOCX, plain read for TXT.
-2. **Chunk text** — Use `RecursiveCharacterTextSplitter`:
+2. **Chunk text** — `RecursiveCharacterTextSplitter`, 1000 characters with 200 overlap, page by page.
+3. **Embed chunks** — One `ai.embed()` call per document. Never call per chunk.
+4. **Store** — ChromaDB `PersistentClient`, cosine space, one collection per embedding model. Metadata includes `document_id`, `filename`, `chunk_index` and `page_number`.
 
-   ```python
-   from langchain_text_splitters import RecursiveCharacterTextSplitter
-   splitter = RecursiveCharacterTextSplitter(
-       chunk_size=1000, chunk_overlap=200,
-       separators=["\n\n", "\n", ". ", " ", ""]
-   )
-   ```
-
-3. **Embed chunks** — Batch call to Azure OpenAI `text-embedding-3-small`. Never call per-chunk.
-4. **Store** — ChromaDB `PersistentClient(path="./chroma_db")`, one collection per document. Include metadata: `filename`, `chunk_index`, `page_number`.
+Details: [Ingestion patterns](./references/ingestion-patterns.md).
 
 ## Retrieval Procedure
 
@@ -61,10 +54,10 @@ QUERY:     Question → Embed → Search ChromaDB → Guardrail → Build Prompt
 
 - **Empty document**: Return `400` with a clear message if parsed text is empty after extraction.
 - **Unsupported file type**: Return `422` if the uploaded file is not PDF, DOCX, or TXT.
-- **Embedding failure**: Catch `openai.APIError`, log the error with `request_id`, return `503`.
-- **ChromaDB unavailable**: Catch connection errors, return `503` with a structured error response.
+- **Embedding failure**: `ai_client.py` turns `openai.APIError` into an `AppError` with status `503`.
+- **ChromaDB unavailable**: `store.py` logs the error and raises an `AppError` with status `503`.
 - **All chunks filtered**: When guardrail filters everything, return the fallback message with `guardrail_triggered: true`.
-- **Rate limited (429)**: Read the `retry-after` header, wait, then retry once. Log the retry event.
+- **Rate limited (429)**: Read the `retry-after` header, wait, then retry (3 attempts at most). Log the retry event.
 
 ## Key References
 

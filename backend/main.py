@@ -4,7 +4,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Annotated, Any
 
-from fastapi import Depends, FastAPI, Request
+from fastapi import Depends, FastAPI, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
@@ -12,8 +12,15 @@ from ai_client import create_ai_client
 from ai_types import AIClient
 from config import VERSION, Settings, get_settings
 from errors import AppError, add_error_handlers
-from logging_config import RequestLogMiddleware, configure_logging, logger
-from store import DocumentStore
+from ingestion import ingest
+from limits import BodyLimitMiddleware, file_too_large
+from logging_config import (
+    RequestLogMiddleware,
+    add_to_request_log,
+    configure_logging,
+    logger,
+)
+from store import Document, DocumentStore
 
 
 def get_store(request: Request) -> DocumentStore:
@@ -55,7 +62,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         configure_logging(settings)
         app.state.settings = settings
-        app.state.store = DocumentStore(settings.chroma_persist_dir)
+        app.state.store = DocumentStore(settings.chroma_persist_dir, settings.embedding_model)
         # Without credentials the server still starts, and /health and every error say why.
         missing = settings.missing_provider_settings
         ai = None if missing else create_ai_client(settings)
@@ -69,6 +76,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(title="ContextReader", version=VERSION, lifespan=lifespan)
     add_error_handlers(app)
     # The last one added runs first: CORS headers are on every response, errors included.
+    app.add_middleware(BodyLimitMiddleware, max_upload_mb=settings.max_upload_mb)
     app.add_middleware(RequestLogMiddleware)
     app.add_middleware(
         CORSMiddleware,
@@ -85,8 +93,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         try:
             await store.check()
             checks["chromadb"] = "ok"
-        except Exception:
-            logger.exception("ChromaDB health check failed")
+        except AppError:
             checks["chromadb"] = "unavailable"
         checks["ai_provider"] = await check_provider(request.app.state.ai)
         healthy = all(result == "ok" for result in checks.values())
@@ -99,6 +106,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def live() -> dict[str, str]:
         """Only says that the process is up, for container health checks."""
         return {"status": "ok"}
+
+    @app.post("/upload", status_code=201)
+    async def upload(file: UploadFile, ai: AI, store: Store, response: Response) -> Document:
+        """Stores a PDF, DOCX or TXT file. 200 instead of 201 when it was already there."""
+        data = await file.read()
+        if len(data) > settings.max_upload_bytes:
+            raise file_too_large(settings.max_upload_mb)
+        result = await ingest(file.filename, data, ai, store)
+        add_to_request_log(tokens_used=result.tokens)
+        if not result.created:
+            response.status_code = 200
+        return result.document
+
+    @app.get("/documents")
+    async def documents(store: Store) -> list[Document]:
+        """What has been uploaded, the newest first."""
+        return await store.documents()
 
     return app
 

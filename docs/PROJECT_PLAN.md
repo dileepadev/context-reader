@@ -45,11 +45,11 @@ After:  `- [x] Retrieval guardrail filtering (distance threshold 0.75)`
 - [x] FastAPI project scaffolding with async endpoints
 - [x] Environment configuration using `pydantic-settings` and `.env`
 - [x] `/health` endpoint
-- [ ] Document upload endpoint (`/upload`) for PDF, DOCX, and TXT
-- [ ] Document parsing with PyMuPDF and python-docx
-- [ ] Recursive character text splitting (chunk size 1000, overlap 200)
-- [ ] Batch embedding with Azure OpenAI `text-embedding-3-small`
-- [ ] ChromaDB `PersistentClient` storage with cosine configuration
+- [x] Document upload endpoint (`/upload`) for PDF, DOCX, and TXT
+- [x] Document parsing with PyMuPDF and python-docx
+- [x] Recursive character text splitting (chunk size 1000, overlap 200)
+- [x] Batch embedding with Azure OpenAI `text-embedding-3-small`
+- [x] ChromaDB `PersistentClient` storage with cosine configuration
 - [ ] Retrieval endpoint returning top-5 chunks with distance values
 - [ ] Structured JSON logging (request ID, latency, tokens)
 
@@ -103,7 +103,8 @@ After:  `- [x] Retrieval guardrail filtering (distance threshold 0.75)`
 - Embedding model: `text-embedding-3-small`
 - Embedding mode: batch per document, not per chunk request loops
 - Vector store: ChromaDB `PersistentClient(path="./chroma_db")`
-- Similarity space: cosine (`metadata={"hnsw:space": "cosine"}`)
+- Similarity space: cosine (`configuration={"hnsw": {"space": "cosine"}}`)
+- One collection per embedding model for all documents, with the document's ID on every chunk
 
 ### Retrieval and Guardrails
 

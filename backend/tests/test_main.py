@@ -2,6 +2,7 @@ import json
 from typing import Any
 
 import pytest
+from chromadb import Collection
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -9,7 +10,6 @@ from config import Settings
 from demo_client import DemoClient
 from errors import AppError
 from main import AI, create_app
-from store import DocumentStore
 
 
 def log_lines(settings: Settings) -> list[dict[str, Any]]:
@@ -31,10 +31,10 @@ def test_health_is_ok(client: TestClient) -> None:
 def test_health_is_503_when_chromadb_fails(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    async def broken(_: DocumentStore) -> None:
+    def broken(_: Collection) -> int:
         raise OSError("disk gone")
 
-    monkeypatch.setattr(DocumentStore, "check", broken)
+    monkeypatch.setattr(Collection, "count", broken)
     response = client.get("/health")
     assert response.status_code == 503
     assert response.json()["checks"]["chromadb"] == "unavailable"

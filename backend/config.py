@@ -37,6 +37,7 @@ class Settings(BaseSettings):
     temperature: float | None = Field(default=None, ge=0, le=2)
 
     chroma_persist_dir: Path = Path("./chroma_db")
+    max_upload_mb: int = Field(default=20, gt=0)
     cors_origins: str = "http://localhost:3000"
     log_dir: Path = Path("./logs")
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
@@ -49,6 +50,10 @@ class Settings(BaseSettings):
         return path if path.is_absolute() else (BASE_DIR / path).resolve()
 
     @property
+    def max_upload_bytes(self) -> int:
+        return self.max_upload_mb * 1_000_000
+
+    @property
     def chat_model(self) -> str:
         """The name sent as "model". On Azure that is the deployment's name."""
         azure = self.ai_provider == "azure"
@@ -56,6 +61,8 @@ class Settings(BaseSettings):
 
     @property
     def embedding_model(self) -> str:
+        if self.ai_provider == "demo":
+            return "demo"
         azure = self.ai_provider == "azure"
         return self.azure_openai_embedding_deployment if azure else self.openai_embedding_model
 

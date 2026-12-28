@@ -20,6 +20,7 @@ Changes are organized into the following categories:
 - Issue templates for plans and tasks, one naming convention for branches, commits and pull requests, and markdownlint in CI (#3)
 - FastAPI backend with settings from `.env`, JSON logs with a request ID on every request, `GET /health` and `GET /health/live`, and CI for lint, types and tests (#4)
 - One shared model client for embeddings and streamed chat: Azure OpenAI by default, any OpenAI-compatible server, or an offline demo that needs no account; rate limits wait for `retry-after` (#5)
+- `POST /upload` for PDF, DOCX and TXT files, split into overlapping chunks that know their page, embedded together and stored in ChromaDB; `GET /documents` lists them (#6)
 
 <!-- e.g., -->
 <!-- Unreleased -->
