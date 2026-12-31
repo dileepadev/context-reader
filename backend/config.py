@@ -7,7 +7,7 @@ from typing import Literal
 from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-VERSION = "0.0.0"  # set at release, see VERSIONING.md
+VERSION = "0.1.0"  # set at release, see VERSIONING.md
 BASE_DIR = Path(__file__).resolve().parent
 
 
